@@ -1,6 +1,8 @@
 package noobtrieu.reimaginedintro.client.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,13 +12,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.Util;
 import noobtrieu.reimaginedintro.client.FrameStreamer;
 import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
+import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -25,6 +28,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TitleScreenMixin extends Screen {
     @Shadow private boolean fading;
     @Shadow private long fadeInStart;
+    @Unique private boolean reimaginedIntro$fadeChecked;
+    @Unique private boolean reimaginedIntro$fadeFromIntroActive;
 
     protected TitleScreenMixin(Component title) {
         super(title);
@@ -34,8 +39,8 @@ public abstract class TitleScreenMixin extends Screen {
     private void openIntroOnFirstLaunch(CallbackInfo ci) {
         if (!IntroManager.hasPlayed()) {
             IntroManager.setHasPlayed(true);
-            if (ModConfig.get().enableIntro) {
-                Minecraft.getInstance().setScreen(new IntroScreen());
+            if (ModConfig.get().enableIntro && IntroPackManager.getActivePack().hasIntro()) {
+                Minecraft.getInstance().setScreen(IntroScreen.fromSplash());
                 ci.cancel();
             }
         }
@@ -43,7 +48,7 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void removeCopyrightAndFancyMenuWidgets(CallbackInfo ci) {
-        if (ModConfig.get().enableTitleScreenLoop) {
+        if (ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop()) {
             for (net.minecraft.client.gui.components.events.GuiEventListener listener : new java.util.ArrayList<>(this.children())) {
                 if (isSuppressedWidget(listener)) {
                     this.removeWidget(listener);
@@ -83,7 +88,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderLogoFour(LogoRenderer instance, GuiGraphics guiGraphics, int width, float alpha, int height) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -92,7 +97,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderLogoThree(LogoRenderer instance, GuiGraphics guiGraphics, int width, float alpha) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -101,7 +106,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderSplash(SplashRenderer instance, GuiGraphics guiGraphics, int width, Font font, int alpha) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -110,7 +115,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderVersionText(GuiGraphics instance, Font font, String text, int x, int y, int color) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -119,7 +124,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderNeoForgeBrandingLine(boolean includeMC, boolean reverse, java.util.function.BiConsumer<?, ?> lineConsumer) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -128,7 +133,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderNeoForgeBrandingAboveCopyright(java.util.function.BiConsumer<?, ?> lineConsumer) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
@@ -137,7 +142,7 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private boolean shouldRenderPanorama(TitleScreen instance, GuiGraphics guiGraphics, float partialTick) {
-        return !ModConfig.get().enableTitleScreenLoop;
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @Inject(
@@ -146,47 +151,63 @@ public abstract class TitleScreenMixin extends Screen {
         require = 0
     )
     private void fadePanoramaFromIntroFrame(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (!ModConfig.get().enableTitleScreenLoop && this.fading) {
-            float f1 = (float) (Util.getMillis() - this.fadeInStart) / 2000.0F;
-            float f = Mth.clamp(Mth.clampedMap(f1, 0.5F, 1.0F, 0.0F, 1.0F), 0.0F, 1.0F);
-            float frameAlpha = 1.0F - f;
-            int alpha = (int) (frameAlpha * 255.0F);
-            if (alpha > 0) {
-                float screenAspect = (float) this.width / (float) this.height;
-                float targetAspect = 16.0f / 9.0f;
-                int renderWidth, renderHeight, x, y;
-
-                if (screenAspect > targetAspect) {
-                    renderWidth = this.width;
-                    renderHeight = (int) (this.width / targetAspect);
-                    x = 0;
-                    y = (this.height - renderHeight) / 2;
-                } else {
-                    renderHeight = this.height;
-                    renderWidth = (int) (this.height * targetAspect);
-                    x = (this.width - renderWidth) / 2;
-                    y = 0;
-                }
-
-                // Fill any letterbox / margins in black with matching fade
-                guiGraphics.fill(0, 0, this.width, this.height, (alpha << 24));
-
-                // Blit last intro frame dissolving smoothly into the panorama and menu
-                guiGraphics.setColor(1.0F, 1.0F, 1.0F, frameAlpha);
-                guiGraphics.blit(
-                    FrameStreamer.getTextureId(),
-                    x,
-                    y,
-                    0.0F,
-                    0.0F,
-                    renderWidth,
-                    renderHeight,
-                    renderWidth,
-                    renderHeight
-                );
-                guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            }
+        boolean loopActive = ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop();
+        if (loopActive || !this.fading || !IntroPackManager.getActivePack().hasIntro()) {
+            return;
         }
+        if (!this.reimaginedIntro$fadeChecked) {
+            this.reimaginedIntro$fadeChecked = true;
+            this.reimaginedIntro$fadeFromIntroActive = IntroManager.consumeFadeFromIntro() && FrameStreamer.hasLoadedFrameTexture();
+        }
+        if (!this.reimaginedIntro$fadeFromIntroActive || !FrameStreamer.hasLoadedFrameTexture()) {
+            this.reimaginedIntro$fadeFromIntroActive = false;
+            return;
+        }
+
+        float f1 = (float) (Util.getMillis() - this.fadeInStart) / 2000.0F;
+        float f = Mth.clamp(Mth.clampedMap(f1, 0.5F, 1.0F, 0.0F, 1.0F), 0.0F, 1.0F);
+        float frameAlpha = 1.0F - f;
+        int alpha = (int) (frameAlpha * 255.0F);
+        if (alpha <= 0) {
+            this.reimaginedIntro$fadeFromIntroActive = false;
+            return;
+        }
+
+        float screenAspect = (float) this.width / (float) this.height;
+        float targetAspect = 16.0f / 9.0f;
+        int renderWidth, renderHeight, x, y;
+
+        if (screenAspect > targetAspect) {
+            renderWidth = this.width;
+            renderHeight = (int) (this.width / targetAspect);
+            x = 0;
+            y = (this.height - renderHeight) / 2;
+        } else {
+            renderHeight = this.height;
+            renderWidth = (int) (this.height * targetAspect);
+            x = (this.width - renderWidth) / 2;
+            y = 0;
+        }
+
+        // Fill any letterbox / margins in black with matching fade
+        guiGraphics.fill(0, 0, this.width, this.height, (alpha << 24));
+
+        // Blit last intro frame dissolving smoothly into the panorama and menu
+        RenderSystem.enableBlend();
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, frameAlpha);
+        guiGraphics.blit(
+            FrameStreamer.getTextureId(),
+            x,
+            y,
+            0.0F,
+            0.0F,
+            renderWidth,
+            renderHeight,
+            renderWidth,
+            renderHeight
+        );
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
     }
 
     @Inject(
@@ -194,7 +215,7 @@ public abstract class TitleScreenMixin extends Screen {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
     )
     private void renderCustomBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        if (!ModConfig.get().enableTitleScreenLoop) {
+        if (!ModConfig.get().enableTitleScreenLoop || !IntroPackManager.getActivePack().hasLoop()) {
             return;
         }
 
@@ -204,7 +225,6 @@ public abstract class TitleScreenMixin extends Screen {
         // Fill background black
         guiGraphics.fill(0, 0, this.width, this.height, 0xFF000000);
 
-        // Calculate aspect ratio scaling to cover screen
         float screenAspect = (float) this.width / (float) this.height;
         float targetAspect = 16.0f / 9.0f;
         int renderWidth, renderHeight, x, y;

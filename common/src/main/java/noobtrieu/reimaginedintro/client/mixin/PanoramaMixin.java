@@ -1,10 +1,14 @@
 package noobtrieu.reimaginedintro.client.mixin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
+import noobtrieu.reimaginedintro.client.PanoramaOverlayManager;
+import noobtrieu.reimaginedintro.client.pack.IntroPack;
+import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,17 +37,31 @@ public class PanoramaMixin {
         int textureWidth,
         int textureHeight
     ) {
+        IntroPack pack = IntroPackManager.getActivePack();
+        if (pack == null || !pack.hasPanoramaOverlay()) {
+            guiGraphics.blit(texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+            return;
+        }
+
+        ResourceLocation customOverlay = PanoramaOverlayManager.getOverlayTextureId();
+        if (customOverlay == null) {
+            guiGraphics.blit(texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+            return;
+        }
+
+        ResourceLocation activeTexture = customOverlay;
+
         float targetAspect = 16.0f / 9.0f;
         int tw = 16;
         int th = 128;
-        AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+        AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(activeTexture);
         if (tex != null) {
             tex.bind();
             int w = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
             int h = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
             if (w == 16 && h == 128) {
                 // Vanilla default 16x128 gradient: stretch as normal
-                guiGraphics.blit(texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+                guiGraphics.blit(activeTexture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
                 return;
             }
             if (w > 0 && h > 0) {
@@ -70,8 +88,9 @@ public class PanoramaMixin {
             renderY = 0;
         }
 
+        RenderSystem.enableBlend();
         guiGraphics.blit(
-            texture,
+            activeTexture,
             renderX,
             renderY,
             renderWidth,
@@ -83,5 +102,6 @@ public class PanoramaMixin {
             tw,
             th
         );
+        RenderSystem.disableBlend();
     }
 }

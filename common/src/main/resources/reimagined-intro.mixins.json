@@ -5,8 +5,11 @@
 	"client": [
 		"TitleScreenMixin",
 		"ScreenMixin",
+		"OptionsScreenMixin",
 		"PanoramaMixin",
-		"LoadingOverlayMixin"
+		"LoadingOverlayMixin",
+		"SimpleTextureMixin",
+		"SoundBufferLibraryMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

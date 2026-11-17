@@ -13,7 +13,7 @@ public final class ModKeybinds {
 
     public static final KeyMapping REPLAY_INTRO = new KeyMapping(
         "key.reimagined-intro.replay_intro",
-        InputConstants.Type.KEYBOARD,
+        InputConstants.Type.KEYSYM,
         InputConstants.KEY_F6,
         CATEGORY,
         1
@@ -21,7 +21,7 @@ public final class ModKeybinds {
 
     public static final KeyMapping OPEN_OPTIONS = new KeyMapping(
         "key.reimagined-intro.open_options",
-        InputConstants.Type.KEYBOARD,
+        InputConstants.Type.KEYSYM,
         InputConstants.KEY_F7,
         CATEGORY,
         2
@@ -29,7 +29,7 @@ public final class ModKeybinds {
 
     public static final KeyMapping OPEN_PACKS = new KeyMapping(
         "key.reimagined-intro.open_packs",
-        InputConstants.Type.KEYBOARD,
+        InputConstants.Type.KEYSYM,
         InputConstants.KEY_F8,
         CATEGORY,
         3

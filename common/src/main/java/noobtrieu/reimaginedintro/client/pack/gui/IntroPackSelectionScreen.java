@@ -3,7 +3,7 @@ package noobtrieu.reimaginedintro.client.pack.gui;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
 import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
@@ -135,7 +136,7 @@ public class IntroPackSelectionScreen extends Screen {
         int bottomStartX = this.width / 2 - 105;
 
         this.optionsButton = Button.builder(Component.literal("Options..."), b -> {
-            Minecraft.getInstance().gui.setScreen(new ModConfigScreen(this));
+            Minecraft.getInstance().setScreen(new ModConfigScreen(this));
         }).bounds(bottomStartX, bottomY, 100, 20).build();
         this.addRenderableWidget(this.optionsButton);
 
@@ -192,7 +193,7 @@ public class IntroPackSelectionScreen extends Screen {
         if (activeTab == Tab.INSTALLED) {
             openIntrosFolder();
         } else {
-            Minecraft.getInstance().gui.setScreen(new InstallFromUrlScreen(this));
+            Minecraft.getInstance().setScreen(new InstallFromUrlScreen(this));
         }
     }
 
@@ -313,13 +314,13 @@ public class IntroPackSelectionScreen extends Screen {
         IntroPackManager.setActivePack(pack);
         IntroManager.setReturnScreen(this);
         IntroManager.resetForReplay();
-        Minecraft.getInstance().gui.setScreen(new IntroScreen(this));
+        Minecraft.getInstance().setScreen(new IntroScreen(this));
     }
 
     public void confirmUninstallPack(IntroPack pack) {
         if (!IntroPackManager.canUninstall(pack)) return;
         Minecraft mc = Minecraft.getInstance();
-        mc.gui.setScreen(new ConfirmScreen(
+        mc.setScreen(new ConfirmScreen(
             confirmed -> {
                 if (confirmed) {
                     String packId = pack.getId();
@@ -334,7 +335,7 @@ public class IntroPackSelectionScreen extends Screen {
                         refreshList();
                     }
                 }
-                mc.gui.setScreen(this);
+                mc.setScreen(this);
             },
             Component.literal("Uninstall \"" + pack.getName() + "\"?"),
             Component.literal("This will permanently delete this intro pack from your intros folder."),
@@ -384,7 +385,7 @@ public class IntroPackSelectionScreen extends Screen {
         try {
             Path dir = IntroPackManager.getIntrosDir();
             Files.createDirectories(dir);
-            com.mojang.blaze3d.Blaze3D.openPath(dir);
+            Util.getPlatform().openPath(dir);
         } catch (Exception e) {
             ReimaginedIntro.LOGGER.error("Failed to open intros directory", e);
         }
@@ -478,24 +479,24 @@ public class IntroPackSelectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         // Center Status / Empty Hint
         if (packList != null && packList.children().isEmpty()) {
             if (activeTab == Tab.INSTALLED) {
-                guiGraphics.centeredText(this.font, Component.literal("§7No matching intro packs found."), this.width / 2, this.height / 2, 0xFFAAAAAA);
+                guiGraphics.drawCenteredString(this.font, Component.literal("§7No matching intro packs found."), this.width / 2, this.height / 2, 0xFFAAAAAA);
             } else if (OnlinePackRepository.isFetchingCatalog()) {
-                guiGraphics.centeredText(this.font, Component.literal("§bFetching online intro packs..."), this.width / 2, this.height / 2, 0xFF38BDF8);
+                guiGraphics.drawCenteredString(this.font, Component.literal("§bFetching online intro packs..."), this.width / 2, this.height / 2, 0xFF38BDF8);
             } else if (OnlinePackRepository.getCatalogError() != null) {
-                guiGraphics.centeredText(
+                guiGraphics.drawCenteredString(
                     this.font,
                     Component.literal("§cCould not load catalog: " + OnlinePackRepository.getCatalogError()),
                     this.width / 2,
                     this.height / 2 - 8,
                     0xFFFF5555
                 );
-                guiGraphics.centeredText(
+                guiGraphics.drawCenteredString(
                     this.font,
                     Component.literal("§7Click '+ URL' above to download any .zip pack directly."),
                     this.width / 2,
@@ -503,7 +504,7 @@ public class IntroPackSelectionScreen extends Screen {
                     0xFFAAAAAA
                 );
             } else {
-                guiGraphics.centeredText(this.font, Component.literal("§7No matching online packs found."), this.width / 2, this.height / 2, 0xFFAAAAAA);
+                guiGraphics.drawCenteredString(this.font, Component.literal("§7No matching online packs found."), this.width / 2, this.height / 2, 0xFFAAAAAA);
             }
         }
 
@@ -527,7 +528,7 @@ public class IntroPackSelectionScreen extends Screen {
                     case IDLE -> null;
                 };
                 if (statusText != null) {
-                    guiGraphics.centeredText(this.font, Component.literal(statusText), this.width / 2, this.height - 42, 0xFFFFFFFF);
+                    guiGraphics.drawCenteredString(this.font, Component.literal(statusText), this.width / 2, this.height - 42, 0xFFFFFFFF);
                 }
             }
         }
@@ -548,6 +549,6 @@ public class IntroPackSelectionScreen extends Screen {
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().gui.setScreen(this.parent);
+        Minecraft.getInstance().setScreen(this.parent);
     }
 }

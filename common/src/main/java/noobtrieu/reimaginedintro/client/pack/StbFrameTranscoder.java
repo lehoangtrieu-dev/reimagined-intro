@@ -69,12 +69,12 @@ public final class StbFrameTranscoder {
             ByteBuffer bufferToEncode;
             if (dstW != srcW || dstH != srcH) {
                 resized = MemoryUtil.memAlloc(dstW * dstH * 3);
-                ByteBuffer out = STBImageResize.stbir_resize_uint8_srgb(
+                boolean okResize = STBImageResize.stbir_resize_uint8_srgb(
                     decoded, srcW, srcH, srcW * 3,
                     resized, dstW, dstH, dstW * 3,
-                    STBImageResize.STBIR_RGB
+                    3, STBImageResize.STBIR_ALPHA_CHANNEL_NONE, 0
                 );
-                if (out == null) {
+                if (!okResize) {
                     return null;
                 }
                 bufferToEncode = resized;

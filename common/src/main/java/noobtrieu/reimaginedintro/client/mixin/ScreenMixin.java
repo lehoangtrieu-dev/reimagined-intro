@@ -25,14 +25,14 @@ public abstract class ScreenMixin {
             if (ModKeybinds.REPLAY_INTRO.matches(event)) {
                 if (IntroPackManager.getActivePack().hasIntro()) {
                     IntroManager.resetForReplay();
-                    Minecraft.getInstance().gui.setScreen(new IntroScreen());
+                    Minecraft.getInstance().setScreen(new IntroScreen());
                     cir.setReturnValue(true);
                 }
             } else if (ModKeybinds.OPEN_OPTIONS.matches(event)) {
-                Minecraft.getInstance().gui.setScreen(new ModConfigScreen((Screen) (Object) this));
+                Minecraft.getInstance().setScreen(new ModConfigScreen((Screen) (Object) this));
                 cir.setReturnValue(true);
             } else if (ModKeybinds.OPEN_PACKS.matches(event)) {
-                Minecraft.getInstance().gui.setScreen(new IntroPackSelectionScreen((Screen) (Object) this));
+                Minecraft.getInstance().setScreen(new IntroPackSelectionScreen((Screen) (Object) this));
                 cir.setReturnValue(true);
             } else if (event.key() == InputConstants.KEY_ESCAPE && IntroSoundController.isPlaying()) {
                 IntroSoundController.stop();

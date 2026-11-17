@@ -2,7 +2,7 @@ package noobtrieu.reimaginedintro.client.pack.gui;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -67,18 +67,18 @@ public class InstallFromUrlScreen extends Screen {
         }
 
         parent.startDirectUrlDownload(normalized);
-        Minecraft.getInstance().gui.setScreen(parent);
+        Minecraft.getInstance().setScreen(parent);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
-        guiGraphics.centeredText(this.font, this.title.copy().withStyle(ChatFormatting.BOLD), centerX, centerY - 48, 0xFFFFFFFF);
-        guiGraphics.centeredText(
+        guiGraphics.drawCenteredString(this.font, this.title.copy().withStyle(ChatFormatting.BOLD), centerX, centerY - 48, 0xFFFFFFFF);
+        guiGraphics.drawCenteredString(
             this.font,
             Component.literal("§7Paste a direct .zip URL (GitHub Releases, raw link, etc.)"),
             centerX,
@@ -87,13 +87,13 @@ public class InstallFromUrlScreen extends Screen {
         );
 
         if (errorText != null) {
-            guiGraphics.centeredText(this.font, Component.literal("§c" + errorText), centerX, centerY + 46, 0xFFFF5555);
+            guiGraphics.drawCenteredString(this.font, Component.literal("§c" + errorText), centerX, centerY + 46, 0xFFFF5555);
         }
     }
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().gui.setScreen(this.parent);
+        Minecraft.getInstance().setScreen(this.parent);
     }
 }
 

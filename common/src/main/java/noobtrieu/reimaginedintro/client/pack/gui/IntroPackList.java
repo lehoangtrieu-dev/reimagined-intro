@@ -3,7 +3,7 @@ package noobtrieu.reimaginedintro.client.pack.gui;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
@@ -159,7 +159,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
             updateCardBounds();
             for (PackCard card : cards) {
                 card.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -420,7 +420,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
             return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
         }
 
-        public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             Font font = Minecraft.getInstance().font;
             syncButtonsState();
             layoutButtons();
@@ -464,7 +464,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 if (remotePack != null && (remotePack.getThumbnailUrl() == null || remotePack.getThumbnailUrl().isEmpty())) {
                     placeholder = "§7[No Preview]";
                 }
-                guiGraphics.centeredText(font, Component.literal(placeholder), x + width / 2, y + (height - OVERLAY_HEIGHT) / 2 - 4, 0xFF666666);
+                guiGraphics.drawCenteredString(font, Component.literal(placeholder), x + width / 2, y + (height - OVERLAY_HEIGHT) / 2 - 4, 0xFF666666);
             }
 
             // 2. Top-Right Official Badge (only shown on official packs to keep thumbnails uncluttered)
@@ -494,8 +494,8 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 if (curBadgeX + tagW > x + width - 6) break;
 
                 guiGraphics.fill(curBadgeX, badgeY, curBadgeX + tagW, badgeY + 11, badge.bgColor);
-                guiGraphics.outline(curBadgeX, badgeY, tagW, 11, badge.borderColor);
-                guiGraphics.text(font, textComp, curBadgeX + 5, badgeY + 1, badge.textColor);
+                guiGraphics.renderOutline(curBadgeX, badgeY, tagW, 11, badge.borderColor);
+                guiGraphics.drawString(font, textComp, curBadgeX + 5, badgeY + 1, badge.textColor);
 
                 curBadgeX += tagW + 3;
             }
@@ -524,35 +524,35 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
             int line1Y = overlayY + 5;
             String safeName = packName != null ? packName : "";
             String shownName = truncateStyledWithEllipsis(font, safeName, maxTextW, ChatFormatting.WHITE, ChatFormatting.BOLD);
-            guiGraphics.text(font, Component.literal(shownName).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD), contentX, line1Y, 0xFFFFFFFF);
+            guiGraphics.drawString(font, Component.literal(shownName).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD), contentX, line1Y, 0xFFFFFFFF);
 
             // Line 2: Author only
             int line2Y = overlayY + 16;
             String safeAuthor = (packAuthor != null && !packAuthor.trim().isEmpty()) ? packAuthor.trim() : "Unknown";
             String authorLine = "by " + safeAuthor;
             String trimmedAuthor = truncateWithEllipsis(font, authorLine, maxTextW);
-            guiGraphics.text(font, Component.literal(trimmedAuthor).withStyle(ChatFormatting.GRAY), contentX, line2Y, 0xFFAAAAAA);
+            guiGraphics.drawString(font, Component.literal(trimmedAuthor).withStyle(ChatFormatting.GRAY), contentX, line2Y, 0xFFAAAAAA);
 
             // 4. Buttons Render
             int btnY = overlayY + BUTTON_OFFSET_Y;
-            primaryButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            primaryButton.render(guiGraphics, mouseX, mouseY, partialTick);
             if (secondaryButton.visible) {
-                secondaryButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                secondaryButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
             if (uninstallButton.visible) {
-                uninstallButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                uninstallButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
 
             // 5. Card Outline Borders
             if (isActive) {
-                guiGraphics.outline(x, y, width, height, 0xFF22C55E);
-                guiGraphics.outline(x + 1, y + 1, width - 2, height - 2, 0xFF16A34A);
+                guiGraphics.renderOutline(x, y, width, height, 0xFF22C55E);
+                guiGraphics.renderOutline(x + 1, y + 1, width - 2, height - 2, 0xFF16A34A);
             } else if (remotePack != null && installed != null) {
-                guiGraphics.outline(x, y, width, height, isCardHovered ? 0xFFFFFFFF : 0xFF38BDF8);
+                guiGraphics.renderOutline(x, y, width, height, isCardHovered ? 0xFFFFFFFF : 0xFF38BDF8);
             } else if (isCardHovered) {
-                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF);
+                guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF);
             } else {
-                guiGraphics.outline(x, y, width, height, 0xFF2A2A2A);
+                guiGraphics.renderOutline(x, y, width, height, 0xFF2A2A2A);
             }
 
             // 6. Card Details Tooltip (shown when hovering card body above buttons)

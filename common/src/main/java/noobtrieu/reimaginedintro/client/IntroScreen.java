@@ -2,7 +2,7 @@ package noobtrieu.reimaginedintro.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -46,23 +46,23 @@ public class IntroScreen extends Screen {
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
         }
-        if (!fadeFromBlack && mc.gui.overlay() instanceof LoadingOverlay) {
+        if (!fadeFromBlack && mc.getOverlay() instanceof LoadingOverlay) {
             // Keep LoadingOverlay alive briefly so its centered progress bar can fade out cleanly
             // before intro playback/audio starts; pre-warm frame 1 now so handoff is instantaneous.
             FrameStreamer.init();
         } else {
-            mc.gui.setOverlay(null);
+            mc.setOverlay(null);
             IntroManager.startIntro();
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        // Suppress default background and panorama overlay extraction
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        // Suppress default background and panorama overlay
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;
@@ -124,7 +124,7 @@ public class IntroScreen extends Screen {
         if (ModConfig.get().showSkipPrompt && elapsed > 1500) {
             Component skipPrompt = Component.literal("ESC to skip");
             int textWidth = this.font.width(skipPrompt);
-            guiGraphics.text(this.font, skipPrompt, this.width - textWidth - 16, this.height - 20, 0x66FFFFFF);
+            guiGraphics.drawString(this.font, skipPrompt, this.width - textWidth - 16, this.height - 20, 0x66FFFFFF);
         }
 
         if (finished) {

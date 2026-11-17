@@ -3,9 +3,9 @@ package noobtrieu.reimaginedintro.client.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
@@ -39,12 +39,12 @@ public abstract class LoadingOverlayMixin {
     @Unique
     private boolean reimaginedIntro$isHandingOffToIntro() {
         return this.fadeOutStart > -1L
-            && this.minecraft.gui.screen() instanceof IntroScreen
+            && this.minecraft.screen instanceof IntroScreen
             && shouldSuppressMojangLogo();
     }
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void handOffToIntroWhenBarFaded(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void handOffToIntroWhenBarFaded(GuiGraphics graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
         if (!this.reimaginedIntro$isHandingOffToIntro()) {
             return;
         }
@@ -53,25 +53,25 @@ public abstract class LoadingOverlayMixin {
             this.reimaginedIntro$handoffStartMs = now;
         }
         if (now - this.reimaginedIntro$handoffStartMs >= INTRO_BAR_FADE_MS) {
-            this.minecraft.gui.setOverlay(null);
+            this.minecraft.setOverlay(null);
             IntroManager.startIntro();
-            Screen current = this.minecraft.gui.screen();
+            Screen current = this.minecraft.screen;
             if (current != null) {
-                current.extractRenderStateWithTooltipAndSubtitles(graphics, mouseX, mouseY, a);
+                current.renderWithTooltipAndSubtitles(graphics, mouseX, mouseY, a);
             }
             ci.cancel();
         }
     }
 
     @WrapWithCondition(
-        method = "extractRenderState",
+        method = "render",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
+            target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
         )
     )
     private boolean shouldRenderMojangLogo(
-        GuiGraphicsExtractor instance,
+        GuiGraphics instance,
         RenderPipeline pipeline,
         Identifier texture,
         int x0,
@@ -91,15 +91,15 @@ public abstract class LoadingOverlayMixin {
     }
 
     @WrapOperation(
-        method = "extractRenderState",
+        method = "render",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/LoadingOverlay;extractProgressBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIF)V"
+            target = "Lnet/minecraft/client/gui/screens/LoadingOverlay;drawProgressBar(Lnet/minecraft/client/gui/GuiGraphics;IIIIF)V"
         )
     )
     private void centerProgressBarWhenLogoHidden(
         LoadingOverlay instance,
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         int x0,
         int y0,
         int x1,

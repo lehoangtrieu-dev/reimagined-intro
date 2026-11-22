@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "noobtrieu.reimaginedintro.neoforge.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"NeoForgeLoadingOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

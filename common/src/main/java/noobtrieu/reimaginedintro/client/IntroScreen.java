@@ -62,6 +62,20 @@ public class IntroScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!fadeFromBlack && !IntroManager.isStarted()) {
+            if (mc.getOverlay() instanceof LoadingOverlay) {
+                // Still waiting for the splash/loading overlay to finish handing off.
+                // Paint the matching splash background without advancing the intro timeline.
+                guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                guiGraphics.fill(0, 0, this.width, this.height, getSplashBackgroundColor());
+                guiGraphics.flush();
+                return;
+            }
+            // Fallback: if a loading overlay cleared itself without triggering startIntro(), start now.
+            IntroManager.startIntro();
+        }
+
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;

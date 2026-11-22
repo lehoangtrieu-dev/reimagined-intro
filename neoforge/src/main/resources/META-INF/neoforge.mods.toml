@@ -13,6 +13,9 @@ description = '''${description}'''
 [[mixins]]
 config = "reimagined-intro.mixins.json"
 
+[[mixins]]
+config = "reimagined-intro.neoforge.mixins.json"
+
 [[dependencies.reimagined_intro]]
 modId = "neoforge"
 type = "required"

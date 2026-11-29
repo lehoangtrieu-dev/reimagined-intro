@@ -34,7 +34,24 @@
       "download_url": "https://github.com/lehoangtrieu-dev/reimagined-intro/releases/download/packs-v1/Panorama_Animation.zip",
       "file_size": 17091947,
       "sha256": "ceb5aac76c5461d36859ca317ae4335c6e6d0f642dd88b076e8932dbf4d3ed3c"
+    },
+    {
+      "id": "a_minecraft_movie",
+      "name": "A Minecraft Movie",
+      "author": "OPMats",
+      "version": "1.0.0",
+      "description": "The Creeper Animation from A Minecraft Movie",
+      "fps": 30,
+      "resolution": "1080p",
+      "official": false,
+      "has_intro": true,
+      "has_loop": true,
+      "has_audio": true,
+      "has_panorama_overlay": true,
+      "thumbnail_url": "https://i.ibb.co/gbs53v4r/thumbnail.jpg",
+      "download_url": "https://archive.org/download/a-minecraft-movie-reimagined-intro/A%20Minecraft%20Movie.zip",
+      "file_size": 77807234,
+      "sha256": "24d6b83c306ccf906239ae21d61d4952050b6696225b46d653fa3bbf973f455f"
     }
   ]
 }
-

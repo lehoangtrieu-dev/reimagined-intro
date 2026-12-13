@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -52,7 +51,7 @@ public class IntroPackSelectionScreen extends Screen {
     private final Map<String, Identifier> packThumbnails = new HashMap<>();
     private final Map<String, Identifier> remoteThumbnails = new HashMap<>();
     private final Set<String> remoteThumbRequested = new HashSet<>();
-    private final Map<String, DynamicTexture> dynamicTextures = new HashMap<>();
+    private final Map<String, SmoothDynamicTexture> dynamicTextures = new HashMap<>();
     private boolean screenClosed = false;
 
     private String directDownloadKey = null;
@@ -256,14 +255,11 @@ public class IntroPackSelectionScreen extends Screen {
                     }
                     String cleanId = packId.replaceAll("[^a-zA-Z0-9_.-]", "_");
                     String texKey = "remote_" + cleanId;
-                    DynamicTexture prev = dynamicTextures.remove(texKey);
+                    SmoothDynamicTexture prev = dynamicTextures.remove(texKey);
                     if (prev != null) prev.close();
 
                     Identifier texId = ReimaginedIntro.id("thumb_remote_" + cleanId);
-                    SmoothDynamicTexture tex = new SmoothDynamicTexture("thumb_remote_" + cleanId, img.getWidth(), img.getHeight(), false);
-                    tex.setPixels(img);
-                    tex.upload();
-                    mc.getTextureManager().register(texId, tex);
+                    SmoothDynamicTexture tex = new SmoothDynamicTexture(texId, img);
                     remoteThumbnails.put(packId, texId);
                     dynamicTextures.put(texKey, tex);
                 });
@@ -287,14 +283,11 @@ public class IntroPackSelectionScreen extends Screen {
                 NativeImage img = NativeImageDecoder.decode(stream);
                 if (img != null) {
                     String cleanId = pack.getId().replaceAll("[^a-zA-Z0-9_.-]", "_");
-                    DynamicTexture old = dynamicTextures.remove(pack.getId());
+                    SmoothDynamicTexture old = dynamicTextures.remove(pack.getId());
                     if (old != null) old.close();
 
                     Identifier texId = ReimaginedIntro.id("thumb_" + cleanId);
-                    SmoothDynamicTexture tex = new SmoothDynamicTexture("thumb_" + cleanId, img.getWidth(), img.getHeight(), false);
-                    tex.setPixels(img);
-                    tex.upload();
-                    Minecraft.getInstance().getTextureManager().register(texId, tex);
+                    SmoothDynamicTexture tex = new SmoothDynamicTexture(texId, img);
                     packThumbnails.put(pack.getId(), texId);
                     dynamicTextures.put(pack.getId(), tex);
                 }
@@ -324,7 +317,7 @@ public class IntroPackSelectionScreen extends Screen {
                 if (confirmed) {
                     String packId = pack.getId();
                     if (IntroPackManager.uninstallPack(pack)) {
-                        DynamicTexture oldTex = dynamicTextures.remove(packId);
+                        SmoothDynamicTexture oldTex = dynamicTextures.remove(packId);
                         if (oldTex != null) {
                             oldTex.close();
                         }
@@ -478,8 +471,8 @@ public class IntroPackSelectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
         // Center Status / Empty Hint
         if (packList != null && packList.children().isEmpty()) {
@@ -536,7 +529,7 @@ public class IntroPackSelectionScreen extends Screen {
     @Override
     public void removed() {
         this.screenClosed = true;
-        for (DynamicTexture tex : dynamicTextures.values()) {
+        for (SmoothDynamicTexture tex : dynamicTextures.values()) {
             tex.close();
         }
         dynamicTextures.clear();

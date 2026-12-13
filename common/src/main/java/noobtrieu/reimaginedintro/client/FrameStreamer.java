@@ -2,7 +2,6 @@ package noobtrieu.reimaginedintro.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
@@ -21,7 +20,7 @@ import java.util.concurrent.Executors;
 public class FrameStreamer {
     public static final Identifier TEXTURE_ID = ReimaginedIntro.id("active_frame");
 
-    private static DynamicTexture dynamicTexture;
+    private static SmoothDynamicTexture dynamicTexture;
     private static int lastUploadedFrame = -1;
     private static boolean isLoopingPhase = false;
     private static volatile boolean initialized = false;
@@ -66,11 +65,6 @@ public class FrameStreamer {
         IntroPack pack = IntroPackManager.getActivePack();
         boolean startWithLoop = pack != null && !pack.hasIntro() && pack.hasLoop();
         NativeImage firstFrame = pack != null ? loadFrame(startWithLoop, 1) : null;
-        int width = firstFrame != null ? firstFrame.getWidth() : 1920;
-        int height = firstFrame != null ? firstFrame.getHeight() : 1080;
-
-        dynamicTexture = new SmoothDynamicTexture("reimagined_frame", width, height, false);
-        Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, dynamicTexture);
         initialized = true;
         lastUploadedFrame = -1;
 
@@ -82,8 +76,7 @@ public class FrameStreamer {
             // Guarantee textureView is initialized on the GPU with black 1x1 fallback to prevent crashes
             NativeImage blank = new NativeImage(1, 1, false);
             blank.setPixel(0, 0, 0xFF000000);
-            dynamicTexture.setPixels(blank);
-            dynamicTexture.upload();
+            dynamicTexture = new SmoothDynamicTexture(TEXTURE_ID, blank);
         }
 
         if (pack != null && (pack.hasIntro() || pack.hasLoop())) {
@@ -199,17 +192,11 @@ public class FrameStreamer {
         }
 
         if (image != null) {
-            if (dynamicTexture == null || dynamicTexture.getPixels() == null
-                || dynamicTexture.getPixels().getWidth() != image.getWidth()
-                || dynamicTexture.getPixels().getHeight() != image.getHeight()) {
-                if (dynamicTexture != null) {
-                    dynamicTexture.close();
-                }
-                dynamicTexture = new SmoothDynamicTexture("reimagined_frame", image.getWidth(), image.getHeight(), false);
-                Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, dynamicTexture);
+            if (dynamicTexture == null) {
+                dynamicTexture = new SmoothDynamicTexture(TEXTURE_ID, image);
+            } else {
+                dynamicTexture.upload(image);
             }
-            dynamicTexture.setPixels(image);
-            dynamicTexture.upload();
             hasValidTexture = true;
         }
     }
@@ -295,16 +282,11 @@ public class FrameStreamer {
         initialized = false;
         lastUploadedFrame = -1;
 
-        DynamicTexture toClose = dynamicTexture;
+        SmoothDynamicTexture toClose = dynamicTexture;
         dynamicTexture = null;
         if (toClose != null) {
             Minecraft mc = Minecraft.getInstance();
-            Runnable releaseTask = () -> {
-                if (mc != null && mc.getTextureManager() != null) {
-                    mc.getTextureManager().release(TEXTURE_ID);
-                }
-                toClose.close();
-            };
+            Runnable releaseTask = toClose::close;
             if (mc != null && !mc.isSameThread()) {
                 mc.execute(releaseTask);
             } else {

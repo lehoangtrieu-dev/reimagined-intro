@@ -57,12 +57,12 @@ public class IntroScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         // Suppress default background and panorama overlay extraction
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;
@@ -98,7 +98,7 @@ public class IntroScreen extends Screen {
             y = 0;
         }
 
-        // Correct Minecraft 26.3 blit parameters: (id, x0, y0, x1, y1, u0, u1, v0, v1)
+        // Blit parameters: (id, x0, y0, x1, y1, u0, u1, v0, v1)
         guiGraphics.blit(
             FrameStreamer.getTextureId(),
             x,

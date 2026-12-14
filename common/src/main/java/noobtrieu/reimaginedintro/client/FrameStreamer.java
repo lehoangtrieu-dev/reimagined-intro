@@ -22,6 +22,7 @@ public class FrameStreamer {
 
     private static SmoothDynamicTexture dynamicTexture;
     private static volatile IntroPack titlePack;
+    private static volatile long playbackId;
     private static int lastUploadedFrame = -1;
     private static boolean isLoopingPhase = false;
     private static volatile boolean initialized = false;
@@ -208,9 +209,11 @@ public class FrameStreamer {
 
         int srcFps = getSourceFps();
         VideoFps fpsSetting = ModConfig.get().getVideoFps();
+        long playback = playbackId;
         prefetchExecutor.submit(() -> {
             int previousFrame = -1;
             for (int i = 0; i < stepCount; i++) {
+                if (playback != playbackId) return;
                 int frame = fpsSetting.mapStepToSourceFrame(startStep + i, srcFps, max, isLoop);
                 if (frame <= 0 || (!isLoop && frame == previousFrame)) {
                     break;
@@ -220,15 +223,32 @@ public class FrameStreamer {
                 if (!predecodedCache.containsKey(key)) {
                     NativeImage img = loadFrame(isLoop, frame);
                     if (img != null) {
-                        predecodedCache.put(key, img);
+                        cachePrefetchedFrame(playback, key, img);
                     }
                 }
             }
         });
     }
 
-    static void setTitlePack(IntroPack pack) {
+    private static synchronized void cachePrefetchedFrame(long playback, String key, NativeImage image) {
+        // A decode can finish after the preview closed or a different pack started.
+        if (playback != playbackId || predecodedCache.putIfAbsent(key, image) != null) {
+            image.close();
+        }
+    }
+
+    private static void clearPrefetch() {
+        playbackId++;
+        predecodedCache.values().forEach(NativeImage::close);
+        predecodedCache.clear();
+    }
+
+    static synchronized void setTitlePack(IntroPack pack) {
+        if (titlePack == pack) return;
+        // Clean backgrounds and frames with a baked-in title share the same frame numbers.
         titlePack = pack;
+        clearPrefetch();
+        lastUploadedFrame = -1;
     }
 
     private static NativeImage loadFrame(boolean isLoop, int frameIndex) {
@@ -291,8 +311,7 @@ public class FrameStreamer {
     }
 
     public static synchronized void cleanup() {
-        predecodedCache.values().forEach(NativeImage::close);
-        predecodedCache.clear();
+        clearPrefetch();
         hasValidTexture = false;
         initialized = false;
         lastUploadedFrame = -1;

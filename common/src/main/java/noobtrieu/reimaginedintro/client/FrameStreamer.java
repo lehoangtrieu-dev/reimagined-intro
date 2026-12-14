@@ -21,6 +21,7 @@ public class FrameStreamer {
     public static final Identifier TEXTURE_ID = ReimaginedIntro.id("active_frame");
 
     private static SmoothDynamicTexture dynamicTexture;
+    private static volatile IntroPack titlePack;
     private static int lastUploadedFrame = -1;
     private static boolean isLoopingPhase = false;
     private static volatile boolean initialized = false;
@@ -226,11 +227,25 @@ public class FrameStreamer {
         });
     }
 
+    static void setTitlePack(IntroPack pack) {
+        titlePack = pack;
+    }
+
     private static NativeImage loadFrame(boolean isLoop, int frameIndex) {
         IntroPack pack = IntroPackManager.getActivePack();
         if (pack == null) return null;
 
         VideoResolution resolution = ModConfig.get().getVideoResolution();
+        // Optional clean backgrounds replace composited frames only while the sheet is active.
+        if (!isLoop && pack == titlePack) {
+            try (InputStream background = pack.openTitleBackground(frameIndex)) {
+                if (background != null) {
+                    return StbFrameTranscoder.downscaleNativeImageIfNeeded(NativeImageDecoder.decode(background), resolution);
+                }
+            } catch (Exception e) {
+                ReimaginedIntro.LOGGER.warn("Failed to load title background #{} for {}", frameIndex, pack.getId(), e);
+            }
+        }
         if (resolution != VideoResolution.ORIGINAL) {
             try (InputStream cached = FrameCacheManager.openCachedFrame(pack, resolution, isLoop, frameIndex)) {
                 if (cached != null) {

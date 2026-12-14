@@ -12,6 +12,7 @@ import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
 public class IntroScreen extends Screen {
+    private TitleAnimation titleAnimation;
     private final Screen returnScreen;
     private final boolean fadeFromBlack;
 
@@ -42,6 +43,11 @@ public class IntroScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        if (titleAnimation == null) {
+            IntroPack pack = IntroPackManager.getActivePack();
+            titleAnimation = TitleAnimation.load(pack);
+            FrameStreamer.setTitlePack(titleAnimation == null ? null : pack);
+        }
         Minecraft mc = Minecraft.getInstance();
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
@@ -111,6 +117,8 @@ public class IntroScreen extends Screen {
             1.0f
         );
 
+        if (titleAnimation != null) titleAnimation.render(guiGraphics, this.width, elapsed);
+
         // Smooth fade-in from black during first 400ms (menus / F6 replay / Preview only)
         if (fadeFromBlack && elapsed < 400) {
             float fadeProgress = 1.0f - ((float) elapsed / 400.0f);
@@ -128,8 +136,18 @@ public class IntroScreen extends Screen {
         }
 
         if (finished) {
-            IntroManager.onIntroFinished();
+            IntroManager.onIntroFinished(titleAnimation);
         }
+    }
+
+    @Override
+    public void removed() {
+        if (titleAnimation != null) {
+            FrameStreamer.setTitlePack(null);
+            titleAnimation.close();
+            titleAnimation = null;
+        }
+        super.removed();
     }
 
     @Override

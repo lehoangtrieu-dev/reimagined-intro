@@ -33,6 +33,13 @@ public class IntroPackManifest {
     @SerializedName("fps")
     private int fps = 30;
 
+    @SerializedName("title_animation")
+    private TitleAnimationSettings titleAnimation;
+
+    public TitleAnimationSettings getTitleAnimation() {
+        return titleAnimation;
+    }
+
     public static IntroPackManifest parse(Reader reader) {
         IntroPackManifest manifest = GSON.fromJson(reader, IntroPackManifest.class);
         if (manifest != null) {

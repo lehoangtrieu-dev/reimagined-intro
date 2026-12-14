@@ -35,6 +35,8 @@ public class PanoramaOverlayManager {
         if (mc != null && mc.getResourceManager() != null) {
             Identifier id = Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
             mc.getTextureManager().registerProvider(id, new CubemapTextureProvider());
+            // Upload now so CubeMap.render never has to create the texture inside a render pass.
+            mc.getTextureManager().getTexture(id);
         }
     }
 

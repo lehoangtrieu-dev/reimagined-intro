@@ -2,7 +2,6 @@ package noobtrieu.reimaginedintro.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
@@ -13,6 +12,7 @@ import org.lwjgl.glfw.GLFW;
 public class IntroScreen extends Screen {
     private final Screen returnScreen;
     private final boolean fadeFromBlack;
+    private final StartupHandoff handoff = new StartupHandoff();
 
     public IntroScreen() {
         this(null, true);
@@ -41,17 +41,17 @@ public class IntroScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        Minecraft mc = Minecraft.getInstance();
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
         }
-        if (!fadeFromBlack && mc.getOverlay() instanceof LoadingOverlay) {
-            // Keep LoadingOverlay alive briefly so its centered progress bar can fade out cleanly
-            // before intro playback/audio starts; pre-warm frame 1 now so handoff is instantaneous.
-            FrameStreamer.init();
-        } else {
-            mc.setOverlay(null);
-            IntroManager.startIntro();
+        // Screen initialization can run before the first loading overlay is installed.
+        FrameStreamer.init();
+    }
+
+    public void onLoadingOverlay() {
+        if (!fadeFromBlack) {
+            handoff.reset();
+            IntroManager.interruptStartup();
         }
     }
 
@@ -62,20 +62,14 @@ public class IntroScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        Minecraft mc = Minecraft.getInstance();
         if (!fadeFromBlack && !IntroManager.isStarted()) {
-            if (mc.getOverlay() instanceof LoadingOverlay) {
-                // Still waiting for the splash/loading overlay to finish handing off.
-                // Paint the matching splash background without advancing the intro timeline.
-                guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            Minecraft mc = Minecraft.getInstance();
+            if (!handoff.ready(mc.isGameLoadFinished(), mc.screen == this, mc.getOverlay() != null)) {
                 guiGraphics.fill(0, 0, this.width, this.height, getSplashBackgroundColor());
-                guiGraphics.flush();
                 return;
             }
-            // Fallback: if a loading overlay cleared itself without triggering startIntro(), start now.
-            IntroManager.startIntro();
         }
-
+        if (!IntroManager.isStarted()) IntroManager.startIntro();
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;

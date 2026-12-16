@@ -207,6 +207,20 @@ public class DirectoryIntroPack implements IntroPack {
         return null;
     }
 
+    @Override
+    public InputStream openTitleSheet() {
+        Path sheet = rootDir.resolve("title/sheet.png");
+        return Files.isRegularFile(sheet) ? openSafe(sheet) : null;
+    }
+
+    @Override
+    public InputStream openTitleBackground(int frameIndex) {
+        if (frameIndex < 1 || frameIndex > introFramePaths.size()) return null;
+        Path name = introFramePaths.get(frameIndex - 1).getFileName();
+        Path background = rootDir.resolve("title/background").resolve(name);
+        return Files.isRegularFile(background) ? openSafe(background) : null;
+    }
+
     private InputStream openSafe(Path p) {
         try {
             return Files.newInputStream(p);

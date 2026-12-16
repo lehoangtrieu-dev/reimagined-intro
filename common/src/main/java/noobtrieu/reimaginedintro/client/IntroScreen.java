@@ -12,6 +12,7 @@ import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
 public class IntroScreen extends Screen {
+    private TitleAnimation titleAnimation;
     private final Screen returnScreen;
     private final boolean fadeFromBlack;
 
@@ -42,6 +43,11 @@ public class IntroScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        if (titleAnimation == null) {
+            IntroPack pack = IntroPackManager.getActivePack();
+            titleAnimation = TitleAnimation.load(pack);
+            FrameStreamer.setTitlePack(titleAnimation == null ? null : pack);
+        }
         Minecraft mc = Minecraft.getInstance();
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
@@ -57,12 +63,12 @@ public class IntroScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         // Suppress default background and panorama overlay extraction
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;
@@ -98,7 +104,7 @@ public class IntroScreen extends Screen {
             y = 0;
         }
 
-        // Correct Minecraft 26.3 blit parameters: (id, x0, y0, x1, y1, u0, u1, v0, v1)
+        // Blit parameters: (id, x0, y0, x1, y1, u0, u1, v0, v1)
         guiGraphics.blit(
             FrameStreamer.getTextureId(),
             x,
@@ -110,6 +116,8 @@ public class IntroScreen extends Screen {
             0.0f,
             1.0f
         );
+
+        if (titleAnimation != null) titleAnimation.render(guiGraphics, this.width, elapsed);
 
         // Smooth fade-in from black during first 400ms (menus / F6 replay / Preview only)
         if (fadeFromBlack && elapsed < 400) {
@@ -128,8 +136,18 @@ public class IntroScreen extends Screen {
         }
 
         if (finished) {
-            IntroManager.onIntroFinished();
+            IntroManager.onIntroFinished(titleAnimation);
         }
+    }
+
+    @Override
+    public void removed() {
+        if (titleAnimation != null) {
+            FrameStreamer.setTitlePack(null);
+            titleAnimation.close();
+            titleAnimation = null;
+        }
+        super.removed();
     }
 
     @Override

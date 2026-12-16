@@ -18,6 +18,7 @@ public class ZipIntroPack implements IntroPack {
 
     private final List<String> introFrameEntries = new ArrayList<>();
     private final List<String> loopFrameEntries = new ArrayList<>();
+    private String titleFolder;
     private String audioEntry;
     private String thumbnailEntry;
     private String panoramaOverlayEntry;
@@ -73,6 +74,8 @@ public class ZipIntroPack implements IntroPack {
             this.manifest.setId(id);
             this.manifest.setName(id);
         }
+
+        titleFolder = basePrefix + "title/";
 
         // Collect frames and assets matching basePrefix
         entries = zipFile.entries();
@@ -199,6 +202,18 @@ public class ZipIntroPack implements IntroPack {
             return openEntry(panoramaFaces[index]);
         }
         return null;
+    }
+
+    @Override
+    public synchronized InputStream openTitleSheet() {
+        return openEntry(titleFolder + "sheet.png");
+    }
+
+    @Override
+    public synchronized InputStream openTitleBackground(int frameIndex) {
+        if (frameIndex < 1 || frameIndex > introFrameEntries.size()) return null;
+        String name = introFrameEntries.get(frameIndex - 1).replace('\\', '/');
+        return openEntry(titleFolder + "background/" + name.substring(name.lastIndexOf('/') + 1));
     }
 
     private InputStream openEntry(String entryName) {

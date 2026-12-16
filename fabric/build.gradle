@@ -16,7 +16,7 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
 
     compileOnly("org.lwjgl:lwjgl-stb:3.3.3")
-    compileOnly("com.terraformersmc:modmenu:20.0.1")
+    compileOnly("com.terraformersmc:modmenu:21.0.3")
 }
 
 loom {

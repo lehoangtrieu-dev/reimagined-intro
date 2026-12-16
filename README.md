@@ -18,6 +18,11 @@
 
 ## ![What's New](https://cdn.modrinth.com/data/cached_images/40840eca740c834a4ee28645dccca860a66e5b8c.png)
 
+#### Reimagined Intro 4.1.0:
+
+- **Minecraft 26.4**: Updated Fabric and NeoForge support.
+- **GUI-scaled titles**: Pack authors can [animate the title separately](docs/title-animation.md) so it lands on the vanilla logo at any GUI scale.
+
 #### Reimagined Intro 4.0.0:
 
 - **Intro Packs & Online Marketplace**: Browse, search, and install official or custom intro packs (`.zip`, folders, or direct URL) right inside Minecraft.

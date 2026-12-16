@@ -2,7 +2,6 @@ package noobtrieu.reimaginedintro.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
@@ -21,7 +20,9 @@ import java.util.concurrent.Executors;
 public class FrameStreamer {
     public static final Identifier TEXTURE_ID = ReimaginedIntro.id("active_frame");
 
-    private static DynamicTexture dynamicTexture;
+    private static SmoothDynamicTexture dynamicTexture;
+    private static volatile IntroPack titlePack;
+    private static volatile long playbackId;
     private static int lastUploadedFrame = -1;
     private static boolean isLoopingPhase = false;
     private static volatile boolean initialized = false;
@@ -66,11 +67,6 @@ public class FrameStreamer {
         IntroPack pack = IntroPackManager.getActivePack();
         boolean startWithLoop = pack != null && !pack.hasIntro() && pack.hasLoop();
         NativeImage firstFrame = pack != null ? loadFrame(startWithLoop, 1) : null;
-        int width = firstFrame != null ? firstFrame.getWidth() : 1920;
-        int height = firstFrame != null ? firstFrame.getHeight() : 1080;
-
-        dynamicTexture = new SmoothDynamicTexture("reimagined_frame", width, height, false);
-        Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, dynamicTexture);
         initialized = true;
         lastUploadedFrame = -1;
 
@@ -82,8 +78,7 @@ public class FrameStreamer {
             // Guarantee textureView is initialized on the GPU with black 1x1 fallback to prevent crashes
             NativeImage blank = new NativeImage(1, 1, false);
             blank.setPixel(0, 0, 0xFF000000);
-            dynamicTexture.setPixels(blank);
-            dynamicTexture.upload();
+            dynamicTexture = new SmoothDynamicTexture(TEXTURE_ID, blank);
         }
 
         if (pack != null && (pack.hasIntro() || pack.hasLoop())) {
@@ -199,17 +194,11 @@ public class FrameStreamer {
         }
 
         if (image != null) {
-            if (dynamicTexture == null || dynamicTexture.getPixels() == null
-                || dynamicTexture.getPixels().getWidth() != image.getWidth()
-                || dynamicTexture.getPixels().getHeight() != image.getHeight()) {
-                if (dynamicTexture != null) {
-                    dynamicTexture.close();
-                }
-                dynamicTexture = new SmoothDynamicTexture("reimagined_frame", image.getWidth(), image.getHeight(), false);
-                Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, dynamicTexture);
+            if (dynamicTexture == null) {
+                dynamicTexture = new SmoothDynamicTexture(TEXTURE_ID, image);
+            } else {
+                dynamicTexture.upload(image);
             }
-            dynamicTexture.setPixels(image);
-            dynamicTexture.upload();
             hasValidTexture = true;
         }
     }
@@ -220,9 +209,11 @@ public class FrameStreamer {
 
         int srcFps = getSourceFps();
         VideoFps fpsSetting = ModConfig.get().getVideoFps();
+        long playback = playbackId;
         prefetchExecutor.submit(() -> {
             int previousFrame = -1;
             for (int i = 0; i < stepCount; i++) {
+                if (playback != playbackId) return;
                 int frame = fpsSetting.mapStepToSourceFrame(startStep + i, srcFps, max, isLoop);
                 if (frame <= 0 || (!isLoop && frame == previousFrame)) {
                     break;
@@ -232,11 +223,32 @@ public class FrameStreamer {
                 if (!predecodedCache.containsKey(key)) {
                     NativeImage img = loadFrame(isLoop, frame);
                     if (img != null) {
-                        predecodedCache.put(key, img);
+                        cachePrefetchedFrame(playback, key, img);
                     }
                 }
             }
         });
+    }
+
+    private static synchronized void cachePrefetchedFrame(long playback, String key, NativeImage image) {
+        // A decode can finish after the preview closed or a different pack started.
+        if (playback != playbackId || predecodedCache.putIfAbsent(key, image) != null) {
+            image.close();
+        }
+    }
+
+    private static void clearPrefetch() {
+        playbackId++;
+        predecodedCache.values().forEach(NativeImage::close);
+        predecodedCache.clear();
+    }
+
+    static synchronized void setTitlePack(IntroPack pack) {
+        if (titlePack == pack) return;
+        // Clean backgrounds and frames with a baked-in title share the same frame numbers.
+        titlePack = pack;
+        clearPrefetch();
+        lastUploadedFrame = -1;
     }
 
     private static NativeImage loadFrame(boolean isLoop, int frameIndex) {
@@ -244,6 +256,16 @@ public class FrameStreamer {
         if (pack == null) return null;
 
         VideoResolution resolution = ModConfig.get().getVideoResolution();
+        // Optional clean backgrounds replace composited frames only while the sheet is active.
+        if (!isLoop && pack == titlePack) {
+            try (InputStream background = pack.openTitleBackground(frameIndex)) {
+                if (background != null) {
+                    return StbFrameTranscoder.downscaleNativeImageIfNeeded(NativeImageDecoder.decode(background), resolution);
+                }
+            } catch (Exception e) {
+                ReimaginedIntro.LOGGER.warn("Failed to load title background #{} for {}", frameIndex, pack.getId(), e);
+            }
+        }
         if (resolution != VideoResolution.ORIGINAL) {
             try (InputStream cached = FrameCacheManager.openCachedFrame(pack, resolution, isLoop, frameIndex)) {
                 if (cached != null) {
@@ -289,22 +311,16 @@ public class FrameStreamer {
     }
 
     public static synchronized void cleanup() {
-        predecodedCache.values().forEach(NativeImage::close);
-        predecodedCache.clear();
+        clearPrefetch();
         hasValidTexture = false;
         initialized = false;
         lastUploadedFrame = -1;
 
-        DynamicTexture toClose = dynamicTexture;
+        SmoothDynamicTexture toClose = dynamicTexture;
         dynamicTexture = null;
         if (toClose != null) {
             Minecraft mc = Minecraft.getInstance();
-            Runnable releaseTask = () -> {
-                if (mc != null && mc.getTextureManager() != null) {
-                    mc.getTextureManager().release(TEXTURE_ID);
-                }
-                toClose.close();
-            };
+            Runnable releaseTask = toClose::close;
             if (mc != null && !mc.isSameThread()) {
                 mc.execute(releaseTask);
             } else {

@@ -50,6 +50,14 @@ public interface IntroPack extends Closeable {
 
     InputStream openIntroFrame(int frameIndex);
 
+    default InputStream openTitleSheet() {
+        return null;
+    }
+
+    default InputStream openTitleBackground(int frameIndex) {
+        return null;
+    }
+
     InputStream openLoopFrame(int frameIndex);
 
     InputStream openAudio();

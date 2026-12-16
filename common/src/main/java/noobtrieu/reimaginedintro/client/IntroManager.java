@@ -1,6 +1,7 @@
 package noobtrieu.reimaginedintro.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
@@ -92,7 +93,7 @@ public class IntroManager {
         }
     }
 
-    public static void onIntroFinished() {
+    public static void onIntroFinished(LogoRenderer logo) {
         ReimaginedIntro.LOGGER.info("[ReimaginedIntro] Intro finished naturally.");
         hasPlayed = true;
         // Align timeline so loop begins smoothly at frame 1 without jump
@@ -105,7 +106,7 @@ public class IntroManager {
             Minecraft.getInstance().gui.setScreen(back);
         } else {
             pendingFadeFromIntro = true;
-            Minecraft.getInstance().gui.setScreen(new TitleScreen(true));
+            Minecraft.getInstance().gui.setScreen(logo == null ? new TitleScreen(true) : new TitleScreen(true, logo));
         }
     }
 

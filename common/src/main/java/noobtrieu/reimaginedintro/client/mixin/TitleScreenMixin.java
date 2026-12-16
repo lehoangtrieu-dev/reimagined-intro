@@ -219,7 +219,7 @@ public abstract class TitleScreenMixin extends Screen {
             return;
         }
 
-        long elapsed = IntroManager.getElapsedMs();
+        long elapsed = IntroManager.getMenuElapsedMs();
         FrameStreamer.update(elapsed);
 
         // Fill background black

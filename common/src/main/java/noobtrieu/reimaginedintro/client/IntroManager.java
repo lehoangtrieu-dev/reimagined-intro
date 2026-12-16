@@ -39,19 +39,23 @@ public class IntroManager {
 
             ReimaginedIntro.LOGGER.info("[ReimaginedIntro] Starting intro sequence for pack: " + activePack.getName());
             pendingFadeFromIntro = false;
-            startTimeMs = System.currentTimeMillis();
             FrameStreamer.init();
+            startTimeMs = System.currentTimeMillis();
             IntroSoundController.play();
         }
     }
 
     public static long getElapsedMs() {
-        if (startTimeMs == -1) {
-            // If somehow accessed directly on TitleScreen before startIntro, initialize to loop
+        return isStarted() ? System.currentTimeMillis() - startTimeMs : 0L;
+    }
+
+    public static long getMenuElapsedMs() {
+        // Loop-only packs and disabled intros enter the menu without playing the intro.
+        if (!isStarted()) {
             startTimeMs = System.currentTimeMillis() - FrameStreamer.getIntroTotalDurationMs();
             FrameStreamer.init();
         }
-        return System.currentTimeMillis() - startTimeMs;
+        return getElapsedMs();
     }
 
     public static boolean isIntroComplete() {
@@ -60,6 +64,13 @@ public class IntroManager {
             return true;
         }
         return skipped || (startTimeMs != -1 && getElapsedMs() >= FrameStreamer.getIntroTotalDurationMs());
+    }
+
+    static void interruptStartup() {
+        if (!isStarted()) return;
+        // A second resource reload can replace the sound engine during playback.
+        IntroSoundController.stop();
+        startTimeMs = -1;
     }
 
     public static boolean isStarted() {
@@ -129,6 +140,5 @@ public class IntroManager {
         startTimeMs = -1;
         skipped = false;
         hasPlayed = false;
-        startIntro();
     }
 }

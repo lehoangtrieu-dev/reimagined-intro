@@ -15,6 +15,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+    include(fabricApi.module("fabric-resource-loader-v0", fabric_version))
 
     compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.3")))

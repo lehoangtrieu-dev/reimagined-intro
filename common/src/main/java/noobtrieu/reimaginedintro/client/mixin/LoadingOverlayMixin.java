@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
@@ -44,6 +43,9 @@ public abstract class LoadingOverlayMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void handOffToIntroWhenBarFaded(GuiGraphics graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+        if (this.minecraft.screen instanceof IntroScreen intro) {
+            intro.onLoadingOverlay();
+        }
         if (!this.reimaginedIntro$isHandingOffToIntro()) {
             return;
         }
@@ -53,7 +55,6 @@ public abstract class LoadingOverlayMixin {
         }
         if (now - this.reimaginedIntro$handoffStartMs >= INTRO_BAR_FADE_MS) {
             this.minecraft.setOverlay(null);
-            IntroManager.startIntro();
             Screen current = this.minecraft.screen;
             if (current != null) {
                 current.renderWithTooltip(graphics, mouseX, mouseY, a);

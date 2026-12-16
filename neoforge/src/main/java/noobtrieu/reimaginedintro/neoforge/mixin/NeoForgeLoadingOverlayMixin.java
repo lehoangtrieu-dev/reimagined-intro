@@ -8,7 +8,6 @@ import net.minecraft.util.Mth;
 import net.neoforged.fml.earlydisplay.DisplayWindow;
 import net.neoforged.fml.loading.progress.ProgressMeter;
 import net.neoforged.neoforge.client.loading.NeoForgeLoadingOverlay;
-import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
@@ -41,6 +40,9 @@ public abstract class NeoForgeLoadingOverlayMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void handOffToIntroWhenFaded(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        if (this.minecraft.screen instanceof IntroScreen intro) {
+            intro.onLoadingOverlay();
+        }
         if (!this.reimaginedIntro$isHandingOffToIntro()) {
             return;
         }
@@ -53,7 +55,6 @@ public abstract class NeoForgeLoadingOverlayMixin {
             this.progressMeter.complete();
             this.minecraft.setOverlay(null);
             this.displayWindow.close();
-            IntroManager.startIntro();
             Screen current = this.minecraft.screen;
             if (current != null) {
                 current.renderWithTooltip(graphics, mouseX, mouseY, partialTick);

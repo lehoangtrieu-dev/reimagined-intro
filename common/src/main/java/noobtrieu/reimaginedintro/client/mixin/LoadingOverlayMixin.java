@@ -3,6 +3,7 @@ package noobtrieu.reimaginedintro.client.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -12,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
+import noobtrieu.reimaginedintro.client.SplashHandoffLogic;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 import org.spongepowered.asm.mixin.Final;
@@ -27,38 +29,106 @@ public abstract class LoadingOverlayMixin {
     private static final long INTRO_BAR_FADE_MS = 250L;
 
     @Shadow @Final private Minecraft minecraft;
-    @Shadow protected long fadeOutStart;
+    @Shadow @Final private boolean fadeIn;
+    @Shadow private long fadeOutStart;
     @Shadow private float currentProgress;
     @Unique private long reimaginedIntro$handoffStartMs = -1L;
+    @Unique private boolean reimaginedIntro$overlayRendered = false;
 
     private static boolean shouldSuppressMojangLogo() {
         return ModConfig.get().enableIntro && IntroPackManager.getActivePack().hasIntro();
     }
 
     @Unique
+    private boolean reimaginedIntro$isSplashIntroScreen() {
+        return this.minecraft.gui.screen() instanceof IntroScreen introScreen && introScreen.isFromSplash();
+    }
+
+    @Unique
+    private boolean reimaginedIntro$isStartupIntroOverlay() {
+        return SplashHandoffLogic.shouldCustomizeStartupSplash(
+            this.fadeIn,
+            IntroManager.hasPlayed(),
+            this.reimaginedIntro$isSplashIntroScreen(),
+            shouldSuppressMojangLogo()
+        );
+    }
+
+    @Unique
     private boolean reimaginedIntro$isHandingOffToIntro() {
-        return this.fadeOutStart > -1L
-            && this.minecraft.gui.screen() instanceof IntroScreen
-            && shouldSuppressMojangLogo();
+        return SplashHandoffLogic.isHandingOffToIntro(
+            this.fadeIn,
+            this.fadeOutStart,
+            this.reimaginedIntro$isSplashIntroScreen(),
+            shouldSuppressMojangLogo()
+        );
+    }
+
+    @Inject(method = "update", at = @At("TAIL"))
+    private void handOffToIntroInUpdate(DeltaTracker deltaTracker, CallbackInfo ci) {
+        boolean handingOff = this.reimaginedIntro$isHandingOffToIntro();
+        boolean overlayStillActive = ((GuiAccessor) this.minecraft.gui).reimaginedIntro$getOverlay() == (Object) this;
+        long now = Util.getMillis();
+        SplashHandoffLogic.OverlayUpdateAction action = SplashHandoffLogic.evaluateOverlayUpdate(
+            handingOff,
+            overlayStillActive,
+            this.reimaginedIntro$overlayRendered,
+            this.reimaginedIntro$handoffStartMs,
+            now,
+            INTRO_BAR_FADE_MS
+        );
+        switch (action) {
+            case NO_OP -> {}
+            case WAIT_AND_FADE -> {
+                if (this.reimaginedIntro$handoffStartMs == -1L) {
+                    this.reimaginedIntro$handoffStartMs = now;
+                }
+            }
+            case START_INTRO_ONLY -> IntroManager.startIntro();
+            case CLEAR_OVERLAY_AND_START_INTRO -> {
+                this.minecraft.gui.setOverlay(null);
+                IntroManager.startIntro();
+            }
+        }
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void handOffToIntroWhenBarFaded(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (!this.reimaginedIntro$isHandingOffToIntro()) {
-            return;
-        }
+        this.reimaginedIntro$overlayRendered = true;
+        boolean handingOff = this.reimaginedIntro$isHandingOffToIntro();
+        boolean overlayStillActive = ((GuiAccessor) this.minecraft.gui).reimaginedIntro$getOverlay() == (Object) this;
         long now = Util.getMillis();
-        if (this.reimaginedIntro$handoffStartMs == -1L) {
-            this.reimaginedIntro$handoffStartMs = now;
-        }
-        if (now - this.reimaginedIntro$handoffStartMs >= INTRO_BAR_FADE_MS) {
-            this.minecraft.gui.setOverlay(null);
-            IntroManager.startIntro();
-            Screen current = this.minecraft.gui.screen();
-            if (current != null) {
-                current.extractRenderStateWithTooltipAndSubtitles(graphics);
+        SplashHandoffLogic.OverlayRenderAction action = SplashHandoffLogic.evaluateOverlayRender(
+            handingOff,
+            overlayStillActive,
+            this.reimaginedIntro$handoffStartMs,
+            now,
+            INTRO_BAR_FADE_MS
+        );
+        switch (action) {
+            case NO_OP -> {}
+            case WAIT_AND_FADE -> {
+                if (this.reimaginedIntro$handoffStartMs == -1L) {
+                    this.reimaginedIntro$handoffStartMs = now;
+                }
             }
-            ci.cancel();
+            case HAND_OFF_RENDER_SCREEN -> {
+                IntroManager.startIntro();
+                Screen current = this.minecraft.gui.screen();
+                if (current != null) {
+                    current.extractRenderStateWithTooltipAndSubtitles(graphics);
+                }
+                ci.cancel();
+            }
+            case CLEAR_AND_HAND_OFF_RENDER_SCREEN -> {
+                this.minecraft.gui.setOverlay(null);
+                IntroManager.startIntro();
+                Screen current = this.minecraft.gui.screen();
+                if (current != null) {
+                    current.extractRenderStateWithTooltipAndSubtitles(graphics);
+                }
+                ci.cancel();
+            }
         }
     }
 
@@ -85,8 +155,8 @@ public abstract class LoadingOverlayMixin {
         int textureHeight,
         int tintColor
     ) {
-        // Suppress Mojang logo on splash screen when custom intro is enabled and pack has intro
-        return !shouldSuppressMojangLogo();
+        // Suppress Mojang logo only on the initial startup splash when custom intro is enabled and pack has intro
+        return !this.reimaginedIntro$isStartupIntroOverlay();
     }
 
     @WrapOperation(
@@ -113,7 +183,7 @@ public abstract class LoadingOverlayMixin {
             this.currentProgress = Math.max(this.currentProgress, Math.clamp(t * 2.5F, 0.0F, 1.0F));
             fade = (1.0F - t) * (1.0F - t);
         }
-        if (shouldSuppressMojangLogo()) {
+        if (this.reimaginedIntro$isStartupIntroOverlay()) {
             int barHeight = y1 - y0;
             int centerY = graphics.guiHeight() / 2;
             y0 = centerY - barHeight / 2;

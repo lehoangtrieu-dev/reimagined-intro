@@ -4,10 +4,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
+import noobtrieu.reimaginedintro.client.mixin.GuiAccessor;
+import noobtrieu.reimaginedintro.client.mixin.LoadingOverlayAccessor;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
@@ -34,6 +37,16 @@ public class IntroScreen extends Screen {
         return new IntroScreen(null, false);
     }
 
+    public boolean isFromSplash() {
+        return !fadeFromBlack;
+    }
+
+    private static boolean isStartupLoadingOverlayActive(Minecraft mc) {
+        Overlay rawOverlay = ((GuiAccessor) mc.gui).reimaginedIntro$getOverlay();
+        return rawOverlay instanceof LoadingOverlay loadingOverlay
+            && !((LoadingOverlayAccessor) loadingOverlay).reimaginedIntro$isFadeIn();
+    }
+
     private static int getSplashBackgroundColor() {
         return Boolean.TRUE.equals(Minecraft.getInstance().options.darkMojangStudiosBackground().get())
             ? 0xFF000000
@@ -52,12 +65,12 @@ public class IntroScreen extends Screen {
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
         }
-        if (!fadeFromBlack && mc.gui.overlay() instanceof LoadingOverlay) {
+        if (SplashHandoffLogic.shouldDeferStartOnInit(fadeFromBlack, isStartupLoadingOverlayActive(mc))) {
             // Keep LoadingOverlay alive briefly so its centered progress bar can fade out cleanly
-            // before intro playback/audio starts; pre-warm frame 1 now so handoff is instantaneous.
+            // (or finish background resource loading with mods like RRLS) before intro playback/audio starts;
+            // pre-warm frame 1 now so handoff is instantaneous.
             FrameStreamer.init();
         } else {
-            mc.gui.setOverlay(null);
             IntroManager.startIntro();
         }
     }
@@ -69,6 +82,24 @@ public class IntroScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        Minecraft mc = Minecraft.getInstance();
+        SplashHandoffLogic.IntroRenderAction action = SplashHandoffLogic.evaluateIntroRender(
+            fadeFromBlack,
+            IntroManager.isStarted(),
+            isStartupLoadingOverlayActive(mc)
+        );
+        if (action == SplashHandoffLogic.IntroRenderAction.WAIT_FOR_OVERLAY) {
+            // Still waiting for the startup LoadingOverlay to finish reloading / handing off.
+            // Paint the matching splash background without advancing the intro timeline.
+            guiGraphics.fill(0, 0, this.width, this.height, getSplashBackgroundColor());
+            return;
+        }
+        if (action == SplashHandoffLogic.IntroRenderAction.START_AND_RENDER_INTRO) {
+            // Fallback: a fade-removing mod (e.g. Fadeless, RRLS, No Fade) cleared LoadingOverlay
+            // before our overlay handoff fired; start playback immediately on this frame.
+            IntroManager.startIntro();
+        }
+
         long elapsed = IntroManager.getElapsedMs();
         long introDuration = FrameStreamer.getIntroTotalDurationMs();
         boolean finished = elapsed >= introDuration;

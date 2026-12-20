@@ -178,7 +178,8 @@ public class ZipIntroPackTest {
         try (ZipIntroPack pack = new ZipIntroPack(zipFile)) {
             assertEquals("windows_pack", pack.getId());
             assertEquals("Windows Backslash Pack", pack.getName());
-            assertTrue(pack.isOfficial());
+            // "official": true in intro_pack.json must be ignored; only registry.json controls official status
+            assertFalse(pack.isOfficial());
             assertEquals(25, pack.getFps());
             assertTrue(pack.hasIntro());
             assertEquals(2, pack.getIntroFrameCount());

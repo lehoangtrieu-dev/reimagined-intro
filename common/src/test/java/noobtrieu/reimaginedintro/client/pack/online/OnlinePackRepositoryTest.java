@@ -168,4 +168,38 @@ class OnlinePackRepositoryTest {
         Files.writeString(corruptFile, "not a zip archive");
         assertThrows(IOException.class, () -> OnlinePackRepository.validateZipFile(corruptFile));
     }
+
+    @Test
+    void officialStatusComesOnlyFromRegistryCatalog() {
+        String json = """
+                {
+                  "format_version": 1,
+                  "packs": [
+                    {
+                      "id": "dungeons_2",
+                      "name": "Minecraft Dungeons II",
+                      "official": true,
+                      "download_url": "https://example.com/dungeons_2.zip"
+                    },
+                    {
+                      "id": "community_pack",
+                      "name": "Community Pack",
+                      "official": false,
+                      "download_url": "https://example.com/community.zip"
+                    }
+                  ]
+                }
+                """;
+        List<RemoteIntroPack> previous = OnlinePackRepository.getCachedCatalog();
+        try {
+            OnlinePackRepository.setCachedCatalogForTest(RemoteIntroPack.parseRegistry(new StringReader(json)));
+            assertTrue(OnlinePackRepository.isOfficialInRegistry("dungeons_2"));
+            assertFalse(OnlinePackRepository.isOfficialInRegistry("community_pack"));
+            assertFalse(OnlinePackRepository.isOfficialInRegistry("unknown_pack"));
+            assertFalse(OnlinePackRepository.isOfficialInRegistry(null));
+            assertFalse(OnlinePackRepository.isOfficialInRegistry(""));
+        } finally {
+            OnlinePackRepository.setCachedCatalogForTest(previous);
+        }
+    }
 }

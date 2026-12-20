@@ -24,9 +24,6 @@ public class IntroPackManifest {
     @SerializedName("version")
     private String version = "1.0.0";
 
-    @SerializedName("official")
-    private boolean official = false;
-
     @SerializedName("description")
     private String description = "";
 
@@ -103,14 +100,6 @@ public class IntroPackManifest {
 
     public void setVersion(String version) {
         this.version = version;
-    }
-
-    public boolean isOfficial() {
-        return official;
-    }
-
-    public void setOfficial(boolean official) {
-        this.official = official;
     }
 
     public String getDescription() {

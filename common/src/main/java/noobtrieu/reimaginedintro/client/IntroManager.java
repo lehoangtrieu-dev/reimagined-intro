@@ -9,7 +9,7 @@ import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
 public class IntroManager {
-    private static long startTimeMs = -1;
+    private static volatile long startTimeMs = -1;
     private static boolean hasPlayed = false;
     private static boolean skipped = false;
     private static boolean pendingFadeFromIntro = false;
@@ -44,6 +44,10 @@ public class IntroManager {
             FrameStreamer.init();
             IntroSoundController.play();
         }
+    }
+
+    public static boolean isStarted() {
+        return startTimeMs != -1;
     }
 
     public static long getElapsedMs() {

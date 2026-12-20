@@ -1,5 +1,7 @@
 package noobtrieu.reimaginedintro.client.pack;
 
+import noobtrieu.reimaginedintro.client.pack.online.OnlinePackRepository;
+
 import java.io.Closeable;
 import java.io.InputStream;
 
@@ -15,7 +17,7 @@ public interface IntroPack extends Closeable {
     }
 
     default boolean isOfficial() {
-        return getManifest() != null && getManifest().isOfficial();
+        return OnlinePackRepository.isOfficialInRegistry(getId());
     }
 
     default int getFps() {

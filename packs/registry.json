@@ -52,6 +52,41 @@
       "download_url": "https://archive.org/download/a-minecraft-movie-reimagined-intro/A%20Minecraft%20Movie.zip",
       "file_size": 77807234,
       "sha256": "24d6b83c306ccf906239ae21d61d4952050b6696225b46d653fa3bbf973f455f"
+    },
+    {
+      "id": "mob_intro",
+      "name": "Mob Entertainment",
+      "author": "ParkerBett",
+      "version": "1.0.0",
+      "description": "",
+      "fps": 25,
+      "resolution": "1080p",
+      "official": false,
+      "has_intro": true,
+      "has_loop": true,
+      "has_audio": true,
+      "has_panorama_overlay": true,
+      "thumbnail_url": "https://i.ibb.co/VcNX6Q3z/thumbnail.jpg",
+      "download_url": "https://archive.org/download/mob_intro/mob_intro.zip",
+      "file_size": 99579300,
+      "sha256": "6bd3e5c18d4220794eddb37c1415f5f3fd173c694837a819e8c01eb539df3936"
+    },
+    {
+      "id": "panorama_animation_v2",
+      "name": "Panorama Animation v2",
+      "author": "NoobTrieu (original) • Arthur (edit)",
+      "version": "2.0.3",
+      "description": "A flight through the Deep Freeze ice cave at sunrise, with cracking ice and crystal echoes.",
+      "fps": 50,
+      "resolution": "1440p",
+      "official": false,
+      "has_intro": true,
+      "has_loop": false,
+      "has_audio": true,
+      "thumbnail_url": "https://i.ibb.co/pj5ts27t/thumbnail.png",
+      "download_url": "https://files.catbox.moe/in76s6.zip",
+      "file_size": 149813105,
+      "sha256": "219a612ee4309e9822c40f659c831d3f1fa0b95ca3e39304a1075a1d0c9f6a5c"
     }
   ]
 }

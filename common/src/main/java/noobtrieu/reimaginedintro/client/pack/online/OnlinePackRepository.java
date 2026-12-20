@@ -83,6 +83,25 @@ public class OnlinePackRepository {
         return cachedCatalog;
     }
 
+    /**
+     * Returns whether the given pack ID is marked {@code "official": true} in the loaded online {@code registry.json}.
+     */
+    public static boolean isOfficialInRegistry(String packId) {
+        if (packId == null || packId.isEmpty()) {
+            return false;
+        }
+        for (RemoteIntroPack pack : cachedCatalog) {
+            if (packId.equals(pack.getId()) && pack.isOfficial()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void setCachedCatalogForTest(List<RemoteIntroPack> catalog) {
+        cachedCatalog = catalog == null ? Collections.emptyList() : Collections.unmodifiableList(catalog);
+    }
+
     public static boolean isFetchingCatalog() {
         return fetchingCatalog;
     }

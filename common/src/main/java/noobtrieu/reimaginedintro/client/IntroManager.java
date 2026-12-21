@@ -33,7 +33,7 @@ public class IntroManager {
                 if (returnScreen != null) {
                     Screen back = returnScreen;
                     returnScreen = null;
-                    Minecraft.getInstance().gui.setScreen(back);
+                    Minecraft.getInstance().setScreen(back);
                 }
                 return;
             }
@@ -89,10 +89,10 @@ public class IntroManager {
             if (returnScreen != null) {
                 Screen back = returnScreen;
                 returnScreen = null;
-                Minecraft.getInstance().gui.setScreen(back);
+                Minecraft.getInstance().setScreen(back);
             } else {
                 pendingFadeFromIntro = true;
-                Minecraft.getInstance().gui.setScreen(new TitleScreen(true));
+                Minecraft.getInstance().setScreen(new TitleScreen(true));
             }
         }
     }
@@ -107,10 +107,10 @@ public class IntroManager {
         if (returnScreen != null) {
             Screen back = returnScreen;
             returnScreen = null;
-            Minecraft.getInstance().gui.setScreen(back);
+            Minecraft.getInstance().setScreen(back);
         } else {
             pendingFadeFromIntro = true;
-            Minecraft.getInstance().gui.setScreen(logo == null ? new TitleScreen(true) : new TitleScreen(true, logo));
+            Minecraft.getInstance().setScreen(logo == null ? new TitleScreen(true) : new TitleScreen(true, logo));
         }
     }
 

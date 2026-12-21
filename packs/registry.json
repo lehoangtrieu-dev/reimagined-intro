@@ -79,7 +79,7 @@
       "description": "A flight through the Deep Freeze ice cave at sunrise, with cracking ice and crystal echoes.",
       "fps": 50,
       "resolution": "1440p",
-      "official": false,
+      "official": true,
       "has_intro": true,
       "has_loop": false,
       "has_audio": true,

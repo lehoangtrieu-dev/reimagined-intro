@@ -192,9 +192,9 @@ public class ModConfigScreen extends Screen {
                 this.selectedResolution = null;
                 this.selectedFps = null;
                 if (this.parent instanceof noobtrieu.reimaginedintro.client.pack.gui.IntroPackSelectionScreen) {
-                    Minecraft.getInstance().gui.setScreen(this.parent);
+                    Minecraft.getInstance().setScreen(this.parent);
                 } else {
-                    Minecraft.getInstance().gui.setScreen(new noobtrieu.reimaginedintro.client.pack.gui.IntroPackSelectionScreen(this));
+                    Minecraft.getInstance().setScreen(new noobtrieu.reimaginedintro.client.pack.gui.IntroPackSelectionScreen(this));
                 }
             }).bounds(rightX, startY + ROW_STEP * 2, COL_WIDTH, 20).build()
         );
@@ -294,8 +294,8 @@ public class ModConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        super.extractRenderState(guiGraphics);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         guiGraphics.blit(
             LOGO_TEXTURE,
@@ -314,7 +314,7 @@ public class ModConfigScreen extends Screen {
     public void onClose() {
         applyVideoSettings();
         ModConfig.save();
-        Minecraft.getInstance().gui.setScreen(this.parent);
+        Minecraft.getInstance().setScreen(this.parent);
     }
 
     private void applyVideoSettings() {

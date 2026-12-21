@@ -2,8 +2,8 @@ package noobtrieu.reimaginedintro.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.LogoRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
@@ -59,7 +59,7 @@ final class TitleAnimation extends LogoRenderer implements AutoCloseable {
             int frame = settings.frameAt(elapsed);
             int x = width / 2 - settings.width() / 2 + settings.offsetX();
             int y = DEFAULT_HEIGHT_OFFSET + settings.offsetY();
-            graphics.blit(GuiPipeline.TEXTURED, ID, x, y,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ID, x, y,
                 frame % settings.columns() * cellWidth, frame / settings.columns() * cellHeight,
                 settings.width(), settings.height(), cellWidth, cellHeight,
                 cellWidth * settings.columns(), cellHeight * settings.rows(), 0xFFFFFFFF);

@@ -9,7 +9,7 @@
 		"PanoramaMixin",
 		"LoadingOverlayMixin",
 		"LoadingOverlayAccessor",
-		"GuiAccessor",
+		"MinecraftAccessor",
 		"CubeMapTextureMixin",
 		"SoundBufferLibraryMixin"
 	],

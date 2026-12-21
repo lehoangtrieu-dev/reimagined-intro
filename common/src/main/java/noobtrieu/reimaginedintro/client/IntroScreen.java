@@ -9,8 +9,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
-import noobtrieu.reimaginedintro.client.mixin.GuiAccessor;
 import noobtrieu.reimaginedintro.client.mixin.LoadingOverlayAccessor;
+import noobtrieu.reimaginedintro.client.mixin.MinecraftAccessor;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
@@ -42,7 +42,7 @@ public class IntroScreen extends Screen {
     }
 
     private static boolean isStartupLoadingOverlayActive(Minecraft mc) {
-        Overlay rawOverlay = ((GuiAccessor) mc.gui).reimaginedIntro$getOverlay();
+        Overlay rawOverlay = ((MinecraftAccessor) mc).reimaginedIntro$getOverlay();
         return rawOverlay instanceof LoadingOverlay loadingOverlay
             && !((LoadingOverlayAccessor) loadingOverlay).reimaginedIntro$isFadeIn();
     }
@@ -76,12 +76,12 @@ public class IntroScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // Suppress default background and panorama overlay extraction
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         SplashHandoffLogic.IntroRenderAction action = SplashHandoffLogic.evaluateIntroRender(
             fadeFromBlack,

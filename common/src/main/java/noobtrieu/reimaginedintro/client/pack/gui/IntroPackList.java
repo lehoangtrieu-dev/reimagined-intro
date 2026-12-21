@@ -159,10 +159,10 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
             updateCardBounds();
             for (PackCard card : cards) {
-                card.render(guiGraphics);
+                card.render(guiGraphics, mouseX, mouseY, partialTick);
             }
         }
     }
@@ -251,10 +251,10 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
             int contentX = x + 6;
             int availBtnW = width - 12;
             int btnGap = 4;
-            int uninstallW = uninstallButton.isVisible() ? 20 : 0;
-            int mainAvailW = uninstallButton.isVisible() ? (availBtnW - uninstallW - btnGap) : availBtnW;
+            int uninstallW = uninstallButton.visible ? 20 : 0;
+            int mainAvailW = uninstallButton.visible ? (availBtnW - uninstallW - btnGap) : availBtnW;
 
-            if (secondaryButton.isVisible()) {
+            if (secondaryButton.visible) {
                 int twoAvailW = mainAvailW - btnGap;
                 int btnW = twoAvailW / 2;
                 int secW = twoAvailW - btnW;
@@ -280,7 +280,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 secondaryButton.setHeight(0);
             }
 
-            if (uninstallButton.isVisible()) {
+            if (uninstallButton.visible) {
                 uninstallButton.setX(contentX + availBtnW - uninstallW);
                 uninstallButton.setY(btnY);
                 uninstallButton.setWidth(uninstallW);
@@ -295,7 +295,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
 
         private void configureUninstallButton(IntroPack installedPack) {
             boolean show = IntroPackManager.canUninstall(installedPack);
-            uninstallButton.setVisible(show);
+            uninstallButton.visible = show;
             uninstallButton.active = show;
             uninstallAction = show ? () -> screen.confirmUninstallPack(installedPack) : () -> {};
         }
@@ -314,13 +314,13 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 primaryAction = () -> screen.selectPack(localPack);
 
                 if (localPack.hasIntro()) {
-                    secondaryButton.setVisible(true);
+                    secondaryButton.visible = true;
                     secondaryButton.active = true;
                     secondaryButton.setMessage(Component.literal("Preview"));
                     secondaryButton.setTooltip(null);
                     secondaryAction = () -> screen.previewPack(localPack);
                 } else {
-                    secondaryButton.setVisible(false);
+                    secondaryButton.visible = false;
                     secondaryButton.active = false;
                 }
                 configureUninstallButton(localPack);
@@ -335,7 +335,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 primaryButton.active = false;
                 primaryButton.setMessage(Component.literal("§b" + label));
                 primaryButton.setTooltip(null);
-                secondaryButton.setVisible(false);
+                secondaryButton.visible = false;
                 secondaryButton.active = false;
                 configureUninstallButton(null);
                 return;
@@ -344,7 +344,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 primaryButton.active = false;
                 primaryButton.setMessage(Component.literal("§eInstalling..."));
                 primaryButton.setTooltip(null);
-                secondaryButton.setVisible(false);
+                secondaryButton.visible = false;
                 secondaryButton.active = false;
                 configureUninstallButton(null);
                 return;
@@ -363,7 +363,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                     )));
                     primaryAction = () -> screen.downloadRemotePack(remotePack);
 
-                    secondaryButton.setVisible(true);
+                    secondaryButton.visible = true;
                     secondaryButton.active = !isActive;
                     secondaryButton.setMessage(Component.literal(isActive ? "§aActive ✔" : "Select"));
                     secondaryButton.setTooltip(null);
@@ -375,13 +375,13 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                     primaryAction = () -> screen.selectPack(installed);
 
                     if (installed.hasIntro()) {
-                        secondaryButton.setVisible(true);
+                        secondaryButton.visible = true;
                         secondaryButton.active = true;
                         secondaryButton.setMessage(Component.literal("Preview"));
                         secondaryButton.setTooltip(null);
                         secondaryAction = () -> screen.previewPack(installed);
                     } else {
-                        secondaryButton.setVisible(false);
+                        secondaryButton.visible = false;
                         secondaryButton.active = false;
                     }
                 }
@@ -395,7 +395,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 String err = prog.errorMessage != null ? prog.errorMessage : "Download failed";
                 primaryButton.setTooltip(Tooltip.create(Component.literal("§c" + err)));
                 primaryAction = () -> screen.downloadRemotePack(remotePack);
-                secondaryButton.setVisible(false);
+                secondaryButton.visible = false;
                 secondaryButton.active = false;
                 configureUninstallButton(null);
                 return;
@@ -405,7 +405,7 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
             primaryButton.setMessage(Component.literal("Download"));
             primaryButton.setTooltip(null);
             primaryAction = () -> screen.downloadRemotePack(remotePack);
-            secondaryButton.setVisible(false);
+            secondaryButton.visible = false;
             secondaryButton.active = false;
             configureUninstallButton(null);
         }
@@ -420,15 +420,13 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
             return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
         }
 
-        public void render(GuiGraphicsExtractor guiGraphics) {
+        public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
             Font font = Minecraft.getInstance().font;
             syncButtonsState();
             layoutButtons();
 
             IntroPack installed = resolveInstalledPack();
             boolean isActive = isPackActive(installed);
-            int mouseX = guiGraphics.mouseX();
-            int mouseY = guiGraphics.mouseY();
             boolean isCardHovered = isMouseOver(mouseX, mouseY);
 
             String packName = remotePack != null ? remotePack.getName() : localPack.getName();
@@ -537,12 +535,12 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
 
             // 4. Buttons Render
             int btnY = overlayY + BUTTON_OFFSET_Y;
-            primaryButton.extractRenderState(guiGraphics);
-            if (secondaryButton.isVisible()) {
-                secondaryButton.extractRenderState(guiGraphics);
+            primaryButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+            if (secondaryButton.visible) {
+                secondaryButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
             }
-            if (uninstallButton.isVisible()) {
-                uninstallButton.extractRenderState(guiGraphics);
+            if (uninstallButton.visible) {
+                uninstallButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
             }
 
             // 5. Card Outline Borders

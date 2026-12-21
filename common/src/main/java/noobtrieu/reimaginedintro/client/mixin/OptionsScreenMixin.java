@@ -33,7 +33,7 @@ public abstract class OptionsScreenMixin extends Screen {
         }
         Button button = Button.builder(
             Component.literal("Reimagined Intro..."),
-            b -> Minecraft.getInstance().gui.setScreen(IntroPackSelectionScreen.marketplace(this))
+            b -> Minecraft.getInstance().setScreen(IntroPackSelectionScreen.marketplace(this))
         ).width(308).build();
         helper.addChild(button, 2);
     }

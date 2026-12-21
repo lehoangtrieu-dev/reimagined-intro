@@ -1,10 +1,10 @@
 package noobtrieu.reimaginedintro.client.mixin;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.Panorama;
-import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import noobtrieu.reimaginedintro.client.PanoramaOverlayManager;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
@@ -19,12 +19,12 @@ public class PanoramaMixin {
         method = "extractRenderState",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIII)V"
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIII)V"
         )
     )
     private void fillPanoramaOverlay(
         GuiGraphicsExtractor guiGraphics,
-        GuiPipeline pipeline,
+        RenderPipeline pipeline,
         Identifier texture,
         int x,
         int y,
@@ -52,10 +52,10 @@ public class PanoramaMixin {
         Identifier activeTexture = customOverlay;
 
         float targetAspect = 16.0f / 9.0f;
-        TextureHandle tex = Minecraft.getInstance().getTextureManager().getTexture(activeTexture);
-        if (tex != null && tex.textureView().texture() != null) {
-            int tw = tex.textureView().texture().getWidth(0);
-            int th = tex.textureView().texture().getHeight(0);
+        AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(activeTexture);
+        if (tex != null && tex.getTexture() != null) {
+            int tw = tex.getTexture().getWidth(0);
+            int th = tex.getTexture().getHeight(0);
             if (tw == 16 && th == 128) {
                 // Vanilla default 16x128 gradient: stretch as normal
                 guiGraphics.blit(pipeline, activeTexture, x, y, uOffset, vOffset, width, height, uWidth, vHeight, textureWidth, textureHeight);

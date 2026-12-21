@@ -1,8 +1,9 @@
 package noobtrieu.reimaginedintro.client.mixin;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.CubemapTextureProvider;
+import net.minecraft.client.renderer.texture.CubeMapTexture;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
+import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
@@ -19,10 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.IOException;
 import java.io.InputStream;
 
-@Mixin(CubemapTextureProvider.class)
+@Mixin(CubeMapTexture.class)
 public abstract class CubeMapTextureMixin {
-    @Inject(method = "prepareState(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/texture/TextureContents;", at = @At("HEAD"), cancellable = true)
-    private void loadCustomCubemap(ResourceManager resourceManager, Identifier location, CallbackInfoReturnable<TextureContents> cir) {
+    @Inject(method = "loadContents", at = @At("HEAD"), cancellable = true)
+    private void loadCustomCubemap(ResourceManager resourceManager, CallbackInfoReturnable<TextureContents> cir) {
+        Identifier location = ((ReloadableTexture) (Object) this).resourceId();
         if (!"minecraft".equals(location.getNamespace())
             || !"textures/gui/title/background/panorama".equals(location.getPath())) {
             return;
@@ -30,7 +32,7 @@ public abstract class CubeMapTextureMixin {
 
         IntroPack pack = IntroPackManager.getActivePack();
         if (pack != null && pack.hasPanorama()) {
-            // Suffix order in CubemapTextureProvider:
+            // Suffix order in Minecraft 26.1.2 CubeMapTexture:
             // index 0: _1.png -> panorama_1.png
             // index 1: _3.png -> panorama_3.png
             // index 2: _5.png -> panorama_5.png

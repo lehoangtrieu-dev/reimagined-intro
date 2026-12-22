@@ -36,6 +36,23 @@
       "sha256": "ceb5aac76c5461d36859ca317ae4335c6e6d0f642dd88b076e8932dbf4d3ed3c"
     },
     {
+      "id": "panorama_animation_v2",
+      "name": "Panorama Animation v2",
+      "author": "NoobTrieu (original) • Arthur (edit)",
+      "version": "2.0.3",
+      "description": "A flight through the Deep Freeze ice cave at sunrise, with cracking ice and crystal echoes.",
+      "fps": 50,
+      "resolution": "1440p",
+      "official": true,
+      "has_intro": true,
+      "has_loop": false,
+      "has_audio": true,
+      "thumbnail_url": "https://i.ibb.co/pj5ts27t/thumbnail.png",
+      "download_url": "https://files.catbox.moe/in76s6.zip",
+      "file_size": 149813105,
+      "sha256": "219a612ee4309e9822c40f659c831d3f1fa0b95ca3e39304a1075a1d0c9f6a5c"
+    },
+    {
       "id": "a_minecraft_movie",
       "name": "A Minecraft Movie",
       "author": "OPMats",
@@ -70,23 +87,6 @@
       "download_url": "https://archive.org/download/mob_intro/mob_intro.zip",
       "file_size": 99579300,
       "sha256": "6bd3e5c18d4220794eddb37c1415f5f3fd173c694837a819e8c01eb539df3936"
-    },
-    {
-      "id": "panorama_animation_v2",
-      "name": "Panorama Animation v2",
-      "author": "NoobTrieu (original) • Arthur (edit)",
-      "version": "2.0.3",
-      "description": "A flight through the Deep Freeze ice cave at sunrise, with cracking ice and crystal echoes.",
-      "fps": 50,
-      "resolution": "1440p",
-      "official": true,
-      "has_intro": true,
-      "has_loop": false,
-      "has_audio": true,
-      "thumbnail_url": "https://i.ibb.co/pj5ts27t/thumbnail.png",
-      "download_url": "https://files.catbox.moe/in76s6.zip",
-      "file_size": 149813105,
-      "sha256": "219a612ee4309e9822c40f659c831d3f1fa0b95ca3e39304a1075a1d0c9f6a5c"
     },
     {
       "id": "youtube_intro_2012",

@@ -15,13 +15,17 @@ public class DefaultIntroPack implements IntroPack {
         this.manifest.setAuthor("NoobTrieu");
         this.manifest.setVersion("1.0.0");
         this.manifest.setDescription("The default look and feel of the Reimagined Intro you know and love.");
-        this.manifest.setOfficial(true);
         this.manifest.setFps(25);
     }
 
     @Override
     public IntroPackManifest getManifest() {
         return manifest;
+    }
+
+    @Override
+    public boolean isOfficial() {
+        return true;
     }
 
     @Override

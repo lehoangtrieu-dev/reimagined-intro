@@ -5,11 +5,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
+import noobtrieu.reimaginedintro.client.mixin.MinecraftAccessor;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 import org.lwjgl.glfw.GLFW;
 
 public class IntroScreen extends Screen {
+    private TitleAnimation titleAnimation;
     private final Screen returnScreen;
     private final boolean fadeFromBlack;
     private final StartupHandoff handoff = new StartupHandoff();
@@ -32,6 +34,10 @@ public class IntroScreen extends Screen {
         return new IntroScreen(null, false);
     }
 
+    public boolean isFromSplash() {
+        return !fadeFromBlack;
+    }
+
     private static int getSplashBackgroundColor() {
         return Boolean.TRUE.equals(Minecraft.getInstance().options.darkMojangStudiosBackground().get())
             ? 0xFF000000
@@ -41,6 +47,11 @@ public class IntroScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        if (titleAnimation == null) {
+            IntroPack pack = IntroPackManager.getActivePack();
+            titleAnimation = TitleAnimation.load(pack);
+            FrameStreamer.setTitlePack(titleAnimation == null ? null : pack);
+        }
         if (returnScreen != null) {
             IntroManager.setReturnScreen(returnScreen);
         }
@@ -64,7 +75,8 @@ public class IntroScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!fadeFromBlack && !IntroManager.isStarted()) {
             Minecraft mc = Minecraft.getInstance();
-            if (!handoff.ready(mc.isGameLoadFinished(), mc.screen == this, mc.getOverlay() != null)) {
+            boolean overlayPresent = ((MinecraftAccessor) mc).reimaginedIntro$getOverlay() != null;
+            if (!handoff.ready(mc.isGameLoadFinished(), mc.screen == this, overlayPresent)) {
                 guiGraphics.fill(0, 0, this.width, this.height, getSplashBackgroundColor());
                 return;
             }
@@ -117,6 +129,8 @@ public class IntroScreen extends Screen {
             renderHeight
         );
 
+        if (titleAnimation != null) titleAnimation.render(guiGraphics, this.width, elapsed);
+
         // Smooth fade-in from black during first 400ms (menus / F6 replay / Preview only)
         if (fadeFromBlack && elapsed < 400) {
             float fadeProgress = 1.0f - ((float) elapsed / 400.0f);
@@ -134,8 +148,18 @@ public class IntroScreen extends Screen {
         }
 
         if (finished) {
-            IntroManager.onIntroFinished();
+            IntroManager.onIntroFinished(titleAnimation);
         }
+    }
+
+    @Override
+    public void removed() {
+        if (titleAnimation != null) {
+            FrameStreamer.setTitlePack(null);
+            titleAnimation.close();
+            titleAnimation = null;
+        }
+        super.removed();
     }
 
     @Override

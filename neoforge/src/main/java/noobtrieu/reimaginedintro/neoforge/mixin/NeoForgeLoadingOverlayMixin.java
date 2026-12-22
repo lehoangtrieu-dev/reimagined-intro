@@ -33,7 +33,8 @@ public abstract class NeoForgeLoadingOverlayMixin {
     @Unique
     private boolean reimaginedIntro$isHandingOffToIntro() {
         return this.fadeOutStart > -1L
-            && this.minecraft.screen instanceof IntroScreen
+            && this.minecraft.screen instanceof IntroScreen introScreen
+            && introScreen.isFromSplash()
             && ModConfig.get().enableIntro
             && IntroPackManager.getActivePack().hasIntro();
     }

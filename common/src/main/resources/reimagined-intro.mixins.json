@@ -8,6 +8,7 @@
 		"OptionsScreenMixin",
 		"PanoramaMixin",
 		"LoadingOverlayMixin",
+		"MinecraftAccessor",
 		"SimpleTextureMixin",
 		"SoundBufferLibraryMixin"
 	],

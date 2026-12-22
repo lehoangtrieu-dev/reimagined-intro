@@ -30,7 +30,6 @@ public class IntroPackManifestTest {
         assertEquals("Retro Gaming Intro", manifest.getName());
         assertEquals("PixelArtist", manifest.getAuthor());
         assertEquals("2.1.0", manifest.getVersion());
-        assertTrue(manifest.isOfficial());
         assertEquals("An 8-bit style intro pack", manifest.getDescription());
         assertEquals(60, manifest.getFps());
     }
@@ -50,7 +49,6 @@ public class IntroPackManifestTest {
         assertEquals("minimal_intro_pack_", manifest.getName());
         assertEquals("Unknown", manifest.getAuthor());
         assertEquals("1.0.0", manifest.getVersion());
-        assertFalse(manifest.isOfficial());
         assertEquals(30, manifest.getFps()); // Default 30 FPS
     }
 

@@ -148,7 +148,7 @@ public class IntroPackSelectionScreen extends Screen {
         updateHeaderState();
         refreshList();
 
-        if (activeTab == Tab.BROWSE_ONLINE && !OnlinePackRepository.hasLoadedCatalogOnce()) {
+        if (!OnlinePackRepository.hasLoadedCatalogOnce()) {
             fetchOnlineCatalog(false);
         }
     }

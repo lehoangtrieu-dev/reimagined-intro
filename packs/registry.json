@@ -87,6 +87,24 @@
       "download_url": "https://files.catbox.moe/in76s6.zip",
       "file_size": 149813105,
       "sha256": "219a612ee4309e9822c40f659c831d3f1fa0b95ca3e39304a1075a1d0c9f6a5c"
+    },
+    {
+      "id": "youtube_intro_2012",
+      "name": "2012 YouTube Intro",
+      "author": "Arthur • Cave animation by NoobTrieu",
+      "version": "1.0.1",
+      "description": "A neon-blue Mojang Studios intro straight out of 2012, followed by the original cave fly-through.",
+      "fps": 25,
+      "resolution": "1440p",
+      "official": false,
+      "has_intro": true,
+      "has_loop": true,
+      "has_audio": true,
+      "has_panorama_overlay": true,
+      "thumbnail_url": "https://i.ibb.co/G4pCY9cY/thumbnail.png",
+      "download_url": "https://files.catbox.moe/8e04kn.zip",
+      "file_size": 155890715,
+      "sha256": "7a1ebc63253a6b69aa16fa3073687b79ebb878de63337235dee25d0f380a21af"
     }
   ]
 }

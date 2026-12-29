@@ -35,19 +35,23 @@ public abstract class TitleScreenMixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "init", at = @At("HEAD"), cancellable = true)
-    private void openIntroOnFirstLaunch(CallbackInfo ci) {
+    @Inject(method = "init", at = @At("TAIL"))
+    private void onTitleScreenInitTail(CallbackInfo ci) {
         if (!IntroManager.hasPlayed()) {
+            // Run at TAIL (priority 2000) so other mods' TitleScreen#init hooks — notably Iris's
+            // MixinTitleScreen shader pipeline initialization — complete before the intro opens,
+            // preventing a multi-second freeze when transitioning from the intro to the title screen.
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.gui.screen() != (Object) this) {
+                return;
+            }
             IntroManager.setHasPlayed(true);
             if (ModConfig.get().enableIntro && IntroPackManager.getActivePack().hasIntro()) {
-                Minecraft.getInstance().gui.setScreen(IntroScreen.fromSplash());
-                ci.cancel();
+                mc.gui.setScreen(IntroScreen.fromSplash());
+                return;
             }
         }
-    }
 
-    @Inject(method = "init", at = @At("TAIL"))
-    private void removeCopyrightAndFancyMenuWidgets(CallbackInfo ci) {
         if (ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop()) {
             for (net.minecraft.client.gui.components.events.GuiEventListener listener : new java.util.ArrayList<>(this.children())) {
                 if (isSuppressedWidget(listener)) {

@@ -160,28 +160,7 @@ public class ModConfigScreen extends Screen {
 
         // Row 3: Volume Slider | Manage Intro Packs
         AbstractSliderButton volumeSlider = this.addRenderableWidget(
-            new AbstractSliderButton(leftX, startY + ROW_STEP * 2, COL_WIDTH, 20, Component.empty(), hasAudio ? ModConfig.get().introVolume : 0.0) {
-                {
-                    updateMessage();
-                }
-
-                @Override
-                protected void updateMessage() {
-                    if (!hasAudio) {
-                        setMessage(Component.literal("Intro Volume: No Audio"));
-                        return;
-                    }
-                    int pct = (int) Math.round(this.value * 100.0);
-                    setMessage(Component.literal("Intro Volume: " + pct + "%"));
-                }
-
-                @Override
-                protected void applyValue() {
-                    if (hasAudio) {
-                        ModConfig.get().introVolume = (float) this.value;
-                    }
-                }
-            }
+            new IntroVolumeSlider(leftX, startY + ROW_STEP * 2, COL_WIDTH, 20, hasAudio)
         );
         volumeSlider.active = hasAudio;
         volumeSlider.setTooltip(Tooltip.create(Component.literal(
@@ -399,6 +378,33 @@ public class ModConfigScreen extends Screen {
             } else {
                 this.cacheNowButton.setMessage(Component.literal("Apply"));
                 this.cacheNowButton.active = true;
+            }
+        }
+    }
+
+    private static final class IntroVolumeSlider extends AbstractSliderButton {
+        private final boolean hasAudio;
+
+        private IntroVolumeSlider(int x, int y, int width, int height, boolean hasAudio) {
+            super(x, y, width, height, Component.empty(), hasAudio ? ModConfig.get().introVolume : 0.0);
+            this.hasAudio = hasAudio;
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            if (!hasAudio) {
+                setMessage(Component.literal("Intro Volume: No Audio"));
+                return;
+            }
+            int pct = (int) Math.round(this.value * 100.0);
+            setMessage(Component.literal("Intro Volume: " + pct + "%"));
+        }
+
+        @Override
+        protected void applyValue() {
+            if (hasAudio) {
+                ModConfig.get().introVolume = (float) this.value;
             }
         }
     }

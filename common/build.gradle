@@ -1,16 +1,16 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
-neoForge {
-    neoFormVersion = neo_form_version
+legacyForge {
+    mcpVersion = minecraft_version
 }
 
 dependencies {
-    compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
-    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.3'))
-    compileOnly('org.lwjgl:lwjgl-stb:3.3.3')
+    compileOnly('org.spongepowered:mixin:0.8.5')
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    compileOnly('org.lwjgl:lwjgl-stb:3.3.1')
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testImplementation 'com.google.code.gson:gson:2.11.0'

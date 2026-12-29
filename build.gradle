@@ -1,4 +1,3 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
-    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
 }

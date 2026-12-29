@@ -10,18 +10,25 @@ import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import noobtrieu.reimaginedintro.client.FrameStreamer;
 import noobtrieu.reimaginedintro.client.IntroManager;
 import noobtrieu.reimaginedintro.client.IntroScreen;
+import noobtrieu.reimaginedintro.client.PanoramaOverlayManager;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
+import noobtrieu.reimaginedintro.client.pack.IntroPack;
 import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
+import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = TitleScreen.class, priority = 2000)
@@ -120,39 +127,141 @@ public abstract class TitleScreenMixin extends Screen {
 
     @WrapWithCondition(
         method = "render",
-        at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraftforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V", remap = false),
         require = 0
     )
-    private boolean shouldRenderNeoForgeBrandingLine(boolean includeMC, boolean reverse, java.util.function.BiConsumer<?, ?> lineConsumer) {
+    private boolean shouldRenderForgeBrandingLine(boolean includeMC, boolean reverse, java.util.function.BiConsumer<?, ?> lineConsumer) {
         return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
         method = "render",
-        at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraftforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V", remap = false),
         require = 0
     )
-    private boolean shouldRenderNeoForgeBrandingAboveCopyright(java.util.function.BiConsumer<?, ?> lineConsumer) {
+    private boolean shouldRenderForgeBrandingAboveCopyright(java.util.function.BiConsumer<?, ?> lineConsumer) {
         return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
     @WrapWithCondition(
         method = "render",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;renderPanorama(Lnet/minecraft/client/gui/GuiGraphics;F)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;render(FF)V"),
         require = 0
     )
-    private boolean shouldRenderPanorama(TitleScreen instance, GuiGraphics guiGraphics, float partialTick) {
+    private boolean shouldRenderPanorama(PanoramaRenderer instance, float deltaT, float alpha) {
         return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
-    @Inject(
+    @Redirect(
         method = "render",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;renderPanorama(Lnet/minecraft/client/gui/GuiGraphics;F)V", shift = At.Shift.AFTER),
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V"
+        ),
         require = 0
     )
-    private void fadePanoramaFromIntroFrame(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void redirectPanoramaOverlayAndIntroFade(
+        GuiGraphics guiGraphics,
+        ResourceLocation texture,
+        int x,
+        int y,
+        int width,
+        int height,
+        float uOffset,
+        float vOffset,
+        int uWidth,
+        int vHeight,
+        int textureWidth,
+        int textureHeight
+    ) {
         boolean loopActive = ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop();
-        if (loopActive || !this.fading || !IntroPackManager.getActivePack().hasIntro()) {
+        if (!loopActive) {
+            reimaginedIntro$blitPanoramaOverlay(guiGraphics, texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+            reimaginedIntro$fadePanoramaFromIntroFrame(guiGraphics);
+        }
+    }
+
+    @Unique
+    private void reimaginedIntro$blitPanoramaOverlay(
+        GuiGraphics guiGraphics,
+        ResourceLocation texture,
+        int x,
+        int y,
+        int width,
+        int height,
+        float uOffset,
+        float vOffset,
+        int uWidth,
+        int vHeight,
+        int textureWidth,
+        int textureHeight
+    ) {
+        IntroPack pack = IntroPackManager.getActivePack();
+        if (pack == null || !pack.hasPanoramaOverlay()) {
+            guiGraphics.blit(texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+            return;
+        }
+
+        ResourceLocation customOverlay = PanoramaOverlayManager.getOverlayTextureId();
+        if (customOverlay == null) {
+            guiGraphics.blit(texture, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+            return;
+        }
+
+        float targetAspect = 16.0f / 9.0f;
+        int tw = 16;
+        int th = 128;
+        AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(customOverlay);
+        if (tex != null) {
+            tex.bind();
+            int w = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
+            int h = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
+            if (w == 16 && h == 128) {
+                guiGraphics.blit(customOverlay, x, y, width, height, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
+                return;
+            }
+            if (w > 0 && h > 0) {
+                tw = w;
+                th = h;
+                targetAspect = (float) tw / (float) th;
+            }
+        }
+
+        float screenAspect = (float) width / (float) height;
+        int renderWidth, renderHeight, renderX, renderY;
+
+        if (screenAspect > targetAspect) {
+            renderWidth = width;
+            renderHeight = (int) (width / targetAspect);
+            renderX = 0;
+            renderY = (height - renderHeight) / 2;
+        } else {
+            renderHeight = height;
+            renderWidth = (int) (height * targetAspect);
+            renderX = (width - renderWidth) / 2;
+            renderY = 0;
+        }
+
+        RenderSystem.enableBlend();
+        guiGraphics.blit(
+            customOverlay,
+            renderX,
+            renderY,
+            renderWidth,
+            renderHeight,
+            0.0f,
+            0.0f,
+            tw,
+            th,
+            tw,
+            th
+        );
+        RenderSystem.disableBlend();
+    }
+
+    @Unique
+    private void reimaginedIntro$fadePanoramaFromIntroFrame(GuiGraphics guiGraphics) {
+        if (!this.fading || !IntroPackManager.getActivePack().hasIntro()) {
             return;
         }
         if (!this.reimaginedIntro$fadeChecked) {
@@ -164,9 +273,9 @@ public abstract class TitleScreenMixin extends Screen {
             return;
         }
 
-        float f1 = (float) (Util.getMillis() - this.fadeInStart) / 2000.0F;
-        float f = Mth.clamp(Mth.clampedMap(f1, 0.5F, 1.0F, 0.0F, 1.0F), 0.0F, 1.0F);
-        float frameAlpha = 1.0F - f;
+        float f = (float) (Util.getMillis() - this.fadeInStart) / 1000.0F;
+        float progress = Mth.clamp(f - 1.0F, 0.0F, 1.0F);
+        float frameAlpha = 1.0F - progress;
         int alpha = (int) (frameAlpha * 255.0F);
         if (alpha <= 0) {
             this.reimaginedIntro$fadeFromIntroActive = false;

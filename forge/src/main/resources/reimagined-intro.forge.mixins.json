@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "noobtrieu.reimaginedintro.forge.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"refmap": "reimagined-intro.refmap.json",
+	"client": [
+		"ForgeLoadingOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -10,6 +10,7 @@ import noobtrieu.reimaginedintro.client.pack.IntroPackManager;
 
 public class IntroManager {
     private static volatile long startTimeMs = -1;
+    private static volatile boolean gameLoadFinished = false;
     private static boolean hasPlayed = false;
     private static boolean skipped = false;
     private static boolean pendingFadeFromIntro = false;
@@ -72,6 +73,14 @@ public class IntroManager {
         // A second resource reload can replace the sound engine during playback.
         IntroSoundController.stop();
         startTimeMs = -1;
+    }
+
+    public static void markGameLoadFinished() {
+        gameLoadFinished = true;
+    }
+
+    public static boolean isGameLoadFinished() {
+        return gameLoadFinished;
     }
 
     public static boolean isStarted() {

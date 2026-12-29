@@ -1,8 +1,8 @@
 package noobtrieu.reimaginedintro.client.mixin;
 
+import com.mojang.blaze3d.audio.OggAudioStream;
 import net.minecraft.Util;
 import net.minecraft.client.sounds.AudioStream;
-import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.client.sounds.LoopingAudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.resources.ResourceLocation;
@@ -32,11 +32,11 @@ public class SoundBufferLibraryMixin {
                         if (is == null) {
                             throw new IOException("Failed to open audio stream for intro pack: " + pack.getName());
                         }
-                        return (AudioStream) (looping ? new LoopingAudioStream(JOrbisAudioStream::new, is) : new JOrbisAudioStream(is));
+                        return (AudioStream) (looping ? new LoopingAudioStream(OggAudioStream::new, is) : new OggAudioStream(is));
                     } catch (IOException e) {
                         throw new CompletionException(e);
                     }
-                }, Util.nonCriticalIoPool()));
+                }, Util.backgroundExecutor()));
             }
         }
     }

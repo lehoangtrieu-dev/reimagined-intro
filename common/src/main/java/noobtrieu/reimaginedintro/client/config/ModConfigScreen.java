@@ -56,7 +56,7 @@ public class ModConfigScreen extends Screen {
         int rightX = leftX + COL_WIDTH + COL_GAP;
 
         int doneY = Math.max(176, this.height - 28);
-        int logoGap = Math.clamp((this.height - 200) / 8 + 10, 8, 18);
+        int logoGap = Math.max(8, Math.min(18, (this.height - 200) / 8 + 10));
         int gridHeight = ROW_STEP * 3 + 28;
         int availableLogoHeight = Math.max(24, doneY - 16 - logoGap - gridHeight);
         int maxLogoWidth = Math.max(120, Math.min(totalWidth, this.width - 24));
@@ -302,6 +302,7 @@ public class ModConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         RenderSystem.enableBlend();

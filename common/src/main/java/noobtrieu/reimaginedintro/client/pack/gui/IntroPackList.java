@@ -27,8 +27,8 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
     private static final int UV_SCALE = 10000;
     private final IntroPackSelectionScreen screen;
 
-    public IntroPackList(IntroPackSelectionScreen screen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
-        super(minecraft, width, height, y, itemHeight);
+    public IntroPackList(IntroPackSelectionScreen screen, Minecraft minecraft, int width, int screenHeight, int y0, int y1, int itemHeight) {
+        super(minecraft, width, screenHeight, y0, y1, itemHeight);
         this.screen = screen;
         this.centerListVertically = false;
     }
@@ -267,34 +267,28 @@ public class IntroPackList extends ContainerObjectSelectionList<IntroPackList.Gr
                 primaryButton.setX(contentX);
                 primaryButton.setY(btnY);
                 primaryButton.setWidth(btnW);
-                primaryButton.setHeight(20);
 
                 secondaryButton.setX(contentX + btnW + btnGap);
                 secondaryButton.setY(btnY);
                 secondaryButton.setWidth(secW);
-                secondaryButton.setHeight(20);
             } else {
                 primaryButton.setX(contentX);
                 primaryButton.setY(btnY);
                 primaryButton.setWidth(mainAvailW);
-                primaryButton.setHeight(20);
 
                 secondaryButton.setX(0);
                 secondaryButton.setY(0);
                 secondaryButton.setWidth(0);
-                secondaryButton.setHeight(0);
             }
 
             if (uninstallButton.visible) {
                 uninstallButton.setX(contentX + availBtnW - uninstallW);
                 uninstallButton.setY(btnY);
                 uninstallButton.setWidth(uninstallW);
-                uninstallButton.setHeight(20);
             } else {
                 uninstallButton.setX(0);
                 uninstallButton.setY(0);
                 uninstallButton.setWidth(0);
-                uninstallButton.setHeight(0);
             }
         }
 

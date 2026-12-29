@@ -82,9 +82,9 @@ public class IntroPackSelectionScreen extends Screen {
 
         // 1. Pack List
         int listY = headerY + 24;
-        int listHeight = this.height - listY - 34;
+        int listBottom = this.height - 34;
         this.packList = this.addRenderableWidget(
-            new IntroPackList(this, this.minecraft, this.width, listHeight, listY, 142)
+            new IntroPackList(this, this.minecraft, this.width, this.height, listY, listBottom, 142)
         );
 
         // 2. Header Bar: [Installed] [Online] [Search...] [Open Folder / + URL] [Refresh]
@@ -385,7 +385,7 @@ public class IntroPackSelectionScreen extends Screen {
         try {
             Path dir = IntroPackManager.getIntrosDir();
             Files.createDirectories(dir);
-            Util.getPlatform().openPath(dir);
+            Util.getPlatform().openFile(dir.toFile());
         } catch (Exception e) {
             ReimaginedIntro.LOGGER.error("Failed to open intros directory", e);
         }
@@ -480,6 +480,7 @@ public class IntroPackSelectionScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         // Center Status / Empty Hint

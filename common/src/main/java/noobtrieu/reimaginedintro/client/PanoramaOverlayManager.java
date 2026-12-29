@@ -72,7 +72,7 @@ public class PanoramaOverlayManager {
             if (mc != null && mc.getTextureManager() != null) {
                 Runnable reloadCubemap = () -> {
                     for (int i = 0; i < 6; i++) {
-                        ResourceLocation faceId = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_" + i + ".png");
+                        ResourceLocation faceId = new ResourceLocation("textures/gui/title/background/panorama_" + i + ".png");
                         mc.getTextureManager().register(faceId, new SimpleTexture(faceId));
                     }
                 };

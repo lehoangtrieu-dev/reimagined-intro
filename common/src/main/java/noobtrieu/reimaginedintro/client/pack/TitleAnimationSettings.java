@@ -19,13 +19,16 @@ public record TitleAnimationSettings(
     }
 
     public int frameAt(long elapsed) {
-        return Math.clamp((elapsed - startMs) * fps / 1000, 0, frames - 1);
+        long raw = (elapsed - startMs) * fps / 1000L;
+        if (raw <= 0L) return 0;
+        if (raw >= frames - 1) return frames - 1;
+        return (int) raw;
     }
 
     public float blendAt(long elapsed) {
         if (elapsed < handoffMs) return 0.0f;
         if (blendMs == 0) return 1.0f;
-        float t = Math.clamp((elapsed - handoffMs) / (float) blendMs, 0.0f, 1.0f);
+        float t = Math.max(0.0f, Math.min(1.0f, (elapsed - handoffMs) / (float) blendMs));
         return t * t * (3 - 2 * t);
     }
 }

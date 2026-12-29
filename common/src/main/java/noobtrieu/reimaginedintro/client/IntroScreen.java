@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import noobtrieu.reimaginedintro.client.config.ModConfig;
 import noobtrieu.reimaginedintro.client.mixin.MinecraftAccessor;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
@@ -67,7 +68,7 @@ public class IntroScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         // Suppress default background and panorama overlay
     }
 
@@ -76,7 +77,7 @@ public class IntroScreen extends Screen {
         if (!fadeFromBlack && !IntroManager.isStarted()) {
             Minecraft mc = Minecraft.getInstance();
             boolean overlayPresent = ((MinecraftAccessor) mc).reimaginedIntro$getOverlay() != null;
-            if (!handoff.ready(mc.isGameLoadFinished(), mc.screen == this, overlayPresent)) {
+            if (!handoff.ready(IntroManager.isGameLoadFinished(), mc.screen == this, overlayPresent)) {
                 guiGraphics.fill(0, 0, this.width, this.height, getSplashBackgroundColor());
                 return;
             }
@@ -134,7 +135,7 @@ public class IntroScreen extends Screen {
         // Smooth fade-in from black during first 400ms (menus / F6 replay / Preview only)
         if (fadeFromBlack && elapsed < 400) {
             float fadeProgress = 1.0f - ((float) elapsed / 400.0f);
-            int alpha = (int) (Math.clamp(fadeProgress, 0.0f, 1.0f) * 255.0f);
+            int alpha = (int) (Mth.clamp(fadeProgress, 0.0f, 1.0f) * 255.0f);
             if (alpha > 0) {
                 guiGraphics.fill(0, 0, this.width, this.height, (alpha << 24));
             }

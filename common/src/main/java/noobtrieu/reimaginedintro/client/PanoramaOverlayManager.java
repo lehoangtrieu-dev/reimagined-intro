@@ -2,7 +2,9 @@ package noobtrieu.reimaginedintro.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.CubemapTextureProvider;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.CubeMapTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 import noobtrieu.reimaginedintro.ReimaginedIntro;
 import noobtrieu.reimaginedintro.client.pack.IntroPack;
@@ -34,9 +36,15 @@ public class PanoramaOverlayManager {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getResourceManager() != null) {
             Identifier id = Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
-            mc.getTextureManager().registerProvider(id, new CubemapTextureProvider());
-            // Upload now so CubeMap.render never has to create the texture inside a render pass.
-            mc.getTextureManager().getTexture(id);
+            AbstractTexture tex = mc.getTextureManager().getTexture(id);
+            if (tex instanceof CubeMapTexture cubeTex) {
+                try {
+                    TextureContents contents = cubeTex.loadContents(mc.getResourceManager());
+                    cubeTex.apply(contents);
+                } catch (Exception e) {
+                    ReimaginedIntro.LOGGER.error("Failed to reload cubemap texture", e);
+                }
+            }
         }
     }
 

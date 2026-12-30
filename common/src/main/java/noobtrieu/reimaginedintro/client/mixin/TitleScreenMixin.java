@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.Screen;
@@ -57,7 +57,7 @@ public abstract class TitleScreenMixin extends Screen {
                 if (isSuppressedWidget(listener)) {
                     this.removeWidget(listener);
                     if (listener instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
-                        widget.setVisible(false);
+                        widget.visible = false;
                     }
                 }
             }
@@ -77,7 +77,7 @@ public abstract class TitleScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void eliminateFadeInDelay(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void eliminateFadeInDelay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (this.fading && this.fadeInStart == 0L) {
             // Vanilla TitleScreen hardcodes a 1000ms dead zone where alpha is clamped to 0.0.
             // By pre-advancing fadeInStart by 1000ms, alpha immediately begins rising from 0.0 on frame 1,
@@ -138,9 +138,9 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(
         method = "extractRenderState",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER)
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;F)V", shift = At.Shift.AFTER)
     )
-    private void fadePanoramaFromIntroFrame(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void fadePanoramaFromIntroFrame(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         boolean loopActive = ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop();
         if (loopActive || !this.fading || !IntroPackManager.getActivePack().hasIntro()) {
             return;
@@ -186,7 +186,7 @@ public abstract class TitleScreenMixin extends Screen {
         // Blit last intro frame dissolving smoothly into the panorama and menu
         int tintColor = (alpha << 24) | 0x00FFFFFF;
         guiGraphics.blit(
-            GuiPipeline.TEXTURED,
+            RenderPipelines.GUI_TEXTURED,
             FrameStreamer.getTextureId(),
             x,
             y,
@@ -204,9 +204,9 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(
         method = "extractRenderState",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
     )
-    private void renderCustomBackground(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void renderCustomBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!ModConfig.get().enableTitleScreenLoop || !IntroPackManager.getActivePack().hasLoop()) {
             return;
         }

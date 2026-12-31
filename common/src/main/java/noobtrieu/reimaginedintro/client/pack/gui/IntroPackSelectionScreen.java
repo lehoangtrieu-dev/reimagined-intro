@@ -377,7 +377,7 @@ public class IntroPackSelectionScreen extends Screen {
         try {
             Path dir = IntroPackManager.getIntrosDir();
             Files.createDirectories(dir);
-            com.mojang.blaze3d.Blaze3D.openPath(dir);
+            net.minecraft.util.Util.getPlatform().openPath(dir);
         } catch (Exception e) {
             ReimaginedIntro.LOGGER.error("Failed to open intros directory", e);
         }

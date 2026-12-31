@@ -18,6 +18,7 @@ public class IntroScreen extends Screen {
     private TitleAnimation titleAnimation;
     private final Screen returnScreen;
     private final boolean fadeFromBlack;
+    private boolean finishTriggered = false;
 
     public IntroScreen() {
         this(null, true);
@@ -166,7 +167,8 @@ public class IntroScreen extends Screen {
             guiGraphics.text(this.font, skipPrompt, this.width - textWidth - 16, this.height - 20, 0x66FFFFFF);
         }
 
-        if (finished) {
+        if (finished && !finishTriggered) {
+            finishTriggered = true;
             IntroManager.onIntroFinished(titleAnimation);
         }
     }

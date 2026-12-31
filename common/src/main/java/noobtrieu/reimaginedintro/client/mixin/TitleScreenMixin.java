@@ -136,6 +136,15 @@ public abstract class TitleScreenMixin extends Screen {
         return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
     }
 
+    @WrapWithCondition(
+        method = "extractRenderState",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;F)V"),
+        require = 0
+    )
+    private boolean shouldRenderPanorama(TitleScreen instance, GuiGraphicsExtractor guiGraphics, float partialTick) {
+        return !(ModConfig.get().enableTitleScreenLoop && IntroPackManager.getActivePack().hasLoop());
+    }
+
     @Inject(
         method = "extractRenderState",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;F)V", shift = At.Shift.AFTER)
@@ -214,8 +223,10 @@ public abstract class TitleScreenMixin extends Screen {
         long elapsed = IntroManager.getElapsedMs();
         FrameStreamer.update(elapsed);
 
-        // Fill background black
-        guiGraphics.fill(0, 0, this.width, this.height, 0xFF000000);
+        if (!FrameStreamer.hasLoadedFrameTexture()) {
+            guiGraphics.fill(0, 0, this.width, this.height, 0xFF000000);
+            return;
+        }
 
         // Calculate aspect ratio scaling to cover screen
         float screenAspect = (float) this.width / (float) this.height;

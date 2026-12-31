@@ -12,6 +12,7 @@ public class IntroManager {
     private static volatile long startTimeMs = -1;
     private static boolean hasPlayed = false;
     private static boolean skipped = false;
+    private static boolean finished = false;
     private static boolean pendingFadeFromIntro = false;
     private static Screen returnScreen = null;
 
@@ -40,6 +41,7 @@ public class IntroManager {
 
             ReimaginedIntro.LOGGER.info("[ReimaginedIntro] Starting intro sequence for pack: " + activePack.getName());
             pendingFadeFromIntro = false;
+            finished = false;
             startTimeMs = System.currentTimeMillis();
             FrameStreamer.init();
             IntroSoundController.play();
@@ -98,6 +100,10 @@ public class IntroManager {
     }
 
     public static void onIntroFinished(LogoRenderer logo) {
+        if (finished || skipped) {
+            return;
+        }
+        finished = true;
         ReimaginedIntro.LOGGER.info("[ReimaginedIntro] Intro finished naturally.");
         hasPlayed = true;
         // Align timeline so loop begins smoothly at frame 1 without jump
@@ -129,6 +135,7 @@ public class IntroManager {
         IntroSoundController.stop();
         startTimeMs = -1;
         skipped = false;
+        finished = false;
         hasPlayed = false;
         startIntro();
     }
